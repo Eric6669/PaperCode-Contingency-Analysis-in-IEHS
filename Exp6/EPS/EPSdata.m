@@ -7,7 +7,7 @@
 %  * @LastEditTime: 2024-10-11 15:30:48
 %  */
 function mpc = EPSdata
-global EPS_contingency_list; 
+global EPS_contingency_list; %#ok<*GVMIS>
 mpc.baseMVA = 100;
 %% bus data																		
 %	bus_i	type	Pd	Qd	Gs	Bs	area	Vm	Va	baseKV	zone	Vmax	Vmin			
