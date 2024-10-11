@@ -1,0 +1,23 @@
+% /*
+%  * @Descripttion: 
+%  * @version: 
+%  * @Author: Ke Wang
+%  * @Date: 2024-10-11 16:41:13
+%  * @LastEditors: Ke Wang
+%  * @LastEditTime: 2024-10-11 16:41:30
+%  */
+clear;clc;
+global EPS_contingency_list; %#ok<GVMIS>
+EPS_contingency_list = input('EPS Contingency List:');
+
+%% EPS sim
+[baseMVA,bus,gen,branch,success,et] = runpf(EPSdata);
+U = bus(:,8); cita = bus(:,9); S = zeros(length(branch(:,1)));
+for k = 1:length(branch(:,1))
+    S(branch(k,1),branch(k,2)) = abs(branch(k,14)+1i*branch(k,15));
+    S(branch(k,2),branch(k,1)) = abs(branch(k,16)+1i*branch(k,17));
+end
+nbus = length(bus(:,1));
+
+%% PI Analysis 
+
