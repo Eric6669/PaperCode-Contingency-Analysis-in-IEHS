@@ -7,7 +7,7 @@
 %  * @LastEditTime: 2024-10-11 15:30:48
 %  */
 function mpc = EPSdata
-global EPS_contingency_list; %#ok<*GVMIS>
+global EPS_contingency_list t t_eps_contingency; %#ok<*GVMIS>
 mpc.baseMVA = 100;
 %% bus data																		
 %	bus_i	type	Pd	Qd	Gs	Bs	area	Vm	Va	baseKV	zone	Vmax	Vmin			
@@ -39,43 +39,44 @@ mpc.gen = [
     2	30	0	70	-40	1.05000000000000	100	4	200	10	0	0	0	0	0	0	0.666666667000000	0	0	0	0	3	2	1
     6	36.7620000000000	0	70	-40	1.05000000000000	100	4	200	10	0	0	0	0	0	0	0.666666667000000	0	0	0	0	3	2	1
 ];
-    
-switch EPS_contingency_list
-    case 0
-        % none
-    case 1
-        mpc.branch(1,:) = [];
-    case 2
-        mpc.branch(2,:) = [];
-    case 3
-        mpc.branch(3,:) = [];
-    case 4
-        mpc.branch(4,:) = [];
-    case 5
-        mpc.branch(5,:) = [];
-    case 6
-        mpc.branch(6,:) = [];
-    case 7 
-        % G1
-        mpc.gen(1,:) = [];
-        mpc.bus(1,:) = [];
-        mpc.branch(1,:) = [];
-        mpc.branch(2,:) = [];
-        mpc.bus(1,2) = 3;
-    case 8
-        % G2
-        mpc.gen(2,:) = [];
-        mpc.bus(2,:) = [];
-        mpc.branch(1,:) = [];
-        mpc.branch(3,:) = [];
-        mpc.branch(4,:) = [];
-    case 9
-        % G6 CHP
-        mpc.gen(3,:) = [];
-        mpc.bus(6,:) = [];
-        mpc.branch(5,:) = [];
-        mpc.branch(7,:) = [];
-    otherwise
-        error('Invalid EPS_contingency_list')
-end
 
+if (EPS_contingency_list~=0) && (t>=t_eps_contingency)
+    switch EPS_contingency_list
+        case 0
+            % none
+        case 1
+            mpc.branch(1,:) = [];
+        case 2
+            mpc.branch(2,:) = [];
+        case 3
+            mpc.branch(3,:) = [];
+        case 4
+            mpc.branch(4,:) = [];
+        case 5
+            mpc.branch(5,:) = [];
+        case 6
+            mpc.branch(6,:) = [];
+        case 7 
+            % G1
+            mpc.gen(1,:) = [];
+            mpc.bus(1,:) = [];
+            mpc.branch(1,:) = [];
+            mpc.branch(2,:) = [];
+            mpc.bus(1,2) = 3;
+        case 8
+            % G2
+            mpc.gen(2,:) = [];
+            mpc.bus(2,:) = [];
+            mpc.branch(1,:) = [];
+            mpc.branch(3,:) = [];
+            mpc.branch(4,:) = [];
+        case 9
+            % G6 CHP
+            mpc.gen(3,:) = [];
+            mpc.bus(6,:) = [];
+            mpc.branch(5,:) = [];
+            mpc.branch(7,:) = [];
+        otherwise
+            error('Invalid EPS_contingency_list')
+    end
+end
