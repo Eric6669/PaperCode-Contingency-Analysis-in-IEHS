@@ -21,14 +21,14 @@ nbus = length(bus(:,1));
 
 %% PI Analysis 
 % PIu
-Ubaset = 1.03; dU = 0.05;
+Ubaset = 1.05; dU = 0.05;
 PIv = 0;
 for i = 1:nbus
     PIv = PIv + ((U(i)-Ubaset)/dU)^2;
 end
 
 % PIss
-Smax = 500;
+Smax = 80;
 PIs = 0;
 for i = 1:nbus
     for j = 1:nbus
