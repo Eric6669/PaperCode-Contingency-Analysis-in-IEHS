@@ -11,6 +11,8 @@ tsim = 3600*6; % total simulation time 12h
 N = tsim/tau; % 1<=t<=N  N=120
 h = 500; % dx = 250m
 M = round(len./h); % 1<=x<=M
+
+
 N_piece = 0;
 for k =1:npipes
     N_piece = N_piece + M(k);
@@ -26,6 +28,7 @@ Node_Ts = cell(nnodes,1);
 Node_Tr = cell(nnodes,1);
 Node_To = cell(nnodes,1);
 Node_phi = cell(nnodes,1);
+Node_Hs = cell(nnodes,1);
 
 for k = 1:nnodes
     Node_m{k} = zeros(N+1,1);
@@ -45,6 +48,11 @@ end
 %% Initial conditions(t=1)
 Ta = 0;
 for k = 1:npipes
-    Pipe_Ts{k}(:,1) = (70-Ta)*ones(M(k)+1,1);
-    Pipe_Tr{k}(:,1) = (30-Ta)*ones(M(k)+1,1);
+    Pipe_Ts{k}(:,1) = (80-Ta)*ones(M(k)+1,1);
+    Pipe_Tr{k}(:,1) = (40-Ta)*ones(M(k)+1,1);
+end
+
+Phi = cell(nsources+nloads,1);
+for k = 1:(nsources+nloads)
+    Phi{k} = zeros(N+1,1);
 end
