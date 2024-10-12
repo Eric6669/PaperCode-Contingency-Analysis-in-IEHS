@@ -10,8 +10,8 @@ clear;clc;
 global EPS_contingency_list t t_eps_contingency; %#ok<GVMIS>
 EPS_contingency_list = input('EPS Contingency List:');
 t_eps_contingency = 10;
-
-for t = 1:20
+N = 20;
+for t = 1:N
     %% EPS sim
     [baseMVA,bus,gen,branch,success,et] = runpf(EPSdata);
     U = bus(:,8); cita = bus(:,9); S = zeros(length(branch(:,1)));
@@ -21,8 +21,26 @@ for t = 1:20
     end
     nbus = length(bus(:,1));
     St{t} = S;
-    Ut{t} = U;
+    for i = 1:nbus
+        Ut{i}(t) = U(i);
+        citat{i}(t) = cita(i);
+    end
 end
+
+%% Fig
+t = 1:N;
+figure(1);
+subplot(2,1,1);
+for i = 1:nbus
+    plot(t,Ut{i}(t));hold on;
+end
+title('U-t'); xlabel('t'); ylabel('U(V)');
+
+subplot(2,1,2);
+for i = 1:nbus
+    plot(t,citat{i}(t));hold on;
+end
+title('cita-t'); xlabel('t'); ylabel('cita(degree)');
 
 %% PI Analysis 
 % PIu
