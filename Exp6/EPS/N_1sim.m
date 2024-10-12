@@ -10,7 +10,7 @@ clear;clc;
 global EPS_contingency_list t t_eps_contingency; %#ok<GVMIS>
 EPS_contingency_list = input('EPS Contingency List:');
 t_eps_contingency = 30;
-
+N = 60;
 for t = 1:N
     %% EPS sim
     [baseMVA,bus,gen,branch,success,et] = runpf(EPSdata);
