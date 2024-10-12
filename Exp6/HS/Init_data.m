@@ -7,9 +7,9 @@
 %  * @LastEditTime: 2024-10-11 15:12:06
 %  */
 tau = 20;
-tsim = 3600*8; % total simulation time 12h
+tsim = 3600*6; % total simulation time 12h
 N = tsim/tau; % 1<=t<=N  N=120
-h = 250; % dx = 250m
+h = 500; % dx = 250m
 M = round(len./h); % 1<=x<=M
 N_piece = 0;
 for k =1:npipes
