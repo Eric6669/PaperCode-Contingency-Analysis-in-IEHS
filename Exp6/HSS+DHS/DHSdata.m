@@ -44,7 +44,7 @@ rough = pipe(:,5);
 lamda = pipe(:,6); 
 s = pi*D.*D/4; % area of cross-section of pipe   
 
-Cp =  4182; % (J*kg^(-1)*K^(-1))
+C =  4182; % (J*kg^(-1)*K^(-1))
 rho = 1e3; %(kg*m^(-3))
 Pbase = 1e6;
 g = 9.81;
