@@ -60,22 +60,24 @@ if (EPS_contingency_list~=0) && (t>=t_eps_contingency)
             % G1
             mpc.gen(1,:) = [];
             mpc.bus(1,:) = [];
-            mpc.branch(1,:) = [];
-            mpc.branch(2,:) = [];
+            keepRows_branch = true(size(mpc.branch, 1), 1);
+            keepRows_branch([1 2]) = false;
+            mpc.branch = mpc.branch(keepRows_branch, :);
             mpc.bus(1,2) = 3;
         case 8
             % G2
             mpc.gen(2,:) = [];
             mpc.bus(2,:) = [];
-            mpc.branch(1,:) = [];
-            mpc.branch(3,:) = [];
-            mpc.branch(4,:) = [];
+            keepRows_branch = true(size(mpc.branch, 1), 1);
+            keepRows_branch([1 3 4]) = false;
+            mpc.branch = mpc.branch(keepRows_branch, :);
         case 9
             % G6 CHP
             mpc.gen(3,:) = [];
             mpc.bus(6,:) = [];
-            mpc.branch(5,:) = [];
-            mpc.branch(7,:) = [];
+            keepRows_branch = true(size(mpc.branch, 1), 1);
+            keepRows_branch([5 7]) = false;
+            mpc.branch = mpc.branch(keepRows_branch, :);
         otherwise
             error('Invalid EPS_contingency_list')
     end
