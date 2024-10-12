@@ -12,12 +12,10 @@ N = tsim/tau; % 1<=t<=N  N=120
 h = 500; % dx = 250m
 M = round(len./h); % 1<=x<=M
 
-
 N_piece = 0;
 for k =1:npipes
     N_piece = N_piece + M(k);
 end
-
 
 Pipe_Ts = cell(npipes,1);
 Pipe_Tr = cell(npipes,1);
@@ -25,10 +23,6 @@ Pipe_To = cell(npipes,1);
 
 Pipe_m = zeros(npipes,N+1);
 Node_m = zeros(nnodes,N+1);
-Node_Ts = zeros(nnodes,N+1);
-Node_Tr = zeros(nnodes,N+1);
-Node_To = zeros(nnodes,N+1);
-Node_phi = zeros(nnodes,N+1);
 Node_H = zeros(nnodes,N+1);
 
 for k = 1:npipes
@@ -43,5 +37,8 @@ for k = 1:npipes
     Pipe_Ts{k}(:,1) = (80-Ta)*ones(M(k)+1,1);
     Pipe_Tr{k}(:,1) = (40-Ta)*ones(M(k)+1,1);
 end
+Node_Ts = 80*ones(nnodes,N+1)-Ta;
+Node_Tr = 40*ones(nnodes,N+1)-Ta;
+Node_To = Node_Tr;
 
-Phi = zeros(nsources+nloads,N+1);
+Node_Phi = zeros(nsources+nloads,N+1);
