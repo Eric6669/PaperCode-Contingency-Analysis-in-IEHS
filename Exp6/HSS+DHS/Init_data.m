@@ -18,28 +18,20 @@ for k =1:npipes
     N_piece = N_piece + M(k);
 end
 
-Pipe_m = cell(npipes,1);
+
 Pipe_Ts = cell(npipes,1);
 Pipe_Tr = cell(npipes,1);
 Pipe_To = cell(npipes,1);
 
-Node_m = cell(nnodes,1);
-Node_Ts = cell(nnodes,1);
-Node_Tr = cell(nnodes,1);
-Node_To = cell(nnodes,1);
-Node_phi = cell(nnodes,1);
-Node_Hs = cell(nnodes,1);
-
-for k = 1:nnodes
-    Node_m{k} = zeros(N+1,1);
-    Node_Ts{k} = zeros(N+1,1);
-    Node_Tr{k} = zeros(N+1,1);
-    Node_To{k} = zeros(N+1,1);
-end
-
+Pipe_m = zeros(npipes,N+1);
+Node_m = zeros(nnodes,N+1);
+Node_Ts = zeros(nnodes,N+1);
+Node_Tr = zeros(nnodes,N+1);
+Node_To = zeros(nnodes,N+1);
+Node_phi = zeros(nnodes,N+1);
+Node_H = zeros(nnodes,N+1);
 
 for k = 1:npipes
-    Pipe_m{k} = zeros(N+1,1);
     Pipe_Ts{k} = zeros(M(k)+1,N+1);
     Pipe_Tr{k} = zeros(M(k)+1,N+1);
     Pipe_To{k} = zeros(M(k)+1,N+1);
@@ -52,7 +44,4 @@ for k = 1:npipes
     Pipe_Tr{k}(:,1) = (40-Ta)*ones(M(k)+1,1);
 end
 
-Phi = cell(nsources+nloads,1);
-for k = 1:(nsources+nloads)
-    Phi{k} = zeros(N+1,1);
-end
+Phi = zeros(nsources+nloads,N+1);
