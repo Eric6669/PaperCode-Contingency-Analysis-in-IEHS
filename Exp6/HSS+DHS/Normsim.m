@@ -143,45 +143,45 @@ for t = 1:N
         fh2 = [fhs2;fhr2];
 
         % Jft2Tns Jft2Tnr Jft2Ts Jft2Tr
-        Pipe_Jfts2Tns = cell(npipes,1); Pipe_Jfts2Tnr = cell(npipes,1);
-        Pipe_Jftr2Tns = cell(npipes,1); Pipe_Jftr2Tnr = cell(npipes,1);
-        Pipe_Jfts2Ts = cell(npipes,1); Pipe_Jfts2Tr = cell(npipes,1);
-        Pipe_Jftr2Ts = cell(npipes,1); Pipe_Jftr2Tr = cell(npipes,1);
+        Pipe_Jfhs2Tns = cell(npipes,1); Pipe_Jfhs2Tnr = cell(npipes,1);
+        Pipe_Jfhr2Tns = cell(npipes,1); Pipe_Jfhr2Tnr = cell(npipes,1);
+        Pipe_Jfhs2Ts = cell(npipes,1); Pipe_Jfhs2Tr = cell(npipes,1);
+        Pipe_Jfhr2Ts = cell(npipes,1); Pipe_Jfhr2Tr = cell(npipes,1);
         for k = 1:npipes
-            Pipe_Jfts2Tns{k} = zeros(1,nnodes);
-            Pipe_Jfts2Tnr{k} = zeros(1,nnodes);
-            Pipe_Jftr2Tns{k} = zeros(1,nnodes);
-            Pipe_Jftr2Tnr{k} = zeros(1,nnodes);
-            Pipe_Jfts2Ts{k} = zeros(1,M(k)+1);
-            Pipe_Jfts2Tr{k} = zeros(1,M(k)+1);
-            Pipe_Jftr2Ts{k} = zeros(1,M(k)+1);
-            Pipe_Jftr2Tr{k} = zeros(1,M(k)+1);
+            Pipe_Jfhs2Tns{k} = zeros(1,nnodes);
+            Pipe_Jfhs2Tnr{k} = zeros(1,nnodes);
+            Pipe_Jfhr2Tns{k} = zeros(1,nnodes);
+            Pipe_Jfhr2Tnr{k} = zeros(1,nnodes);
+            Pipe_Jfhs2Ts{k} = zeros(1,M(k)+1);
+            Pipe_Jfhs2Tr{k} = zeros(1,M(k)+1);
+            Pipe_Jfhr2Ts{k} = zeros(1,M(k)+1);
+            Pipe_Jfhr2Tr{k} = zeros(1,M(k)+1);
         end
         
         for k = 1:npipes
             node2pipe = find(Ah(:,k) == -1); % supply
             pipe2node = find(Ah(:,k) == 1); % return
-            Pipe_Jfts2Ts{k}(1) = 1;
-            Pipe_Jftr2Tr{k}(1) = 1;
-            Pipe_Jfts2Tns{k}(node2pipe) = -1;
-            Pipe_Jftr2Tnr{k}(pipe2node) = -1;
+            Pipe_Jfhs2Ts{k}(1) = 1;
+            Pipe_Jfhr2Tr{k}(1) = 1;
+            Pipe_Jfhs2Tns{k}(node2pipe) = -1;
+            Pipe_Jfhr2Tnr{k}(pipe2node) = -1;
         end 
 
-        Jfts2Tns = vertcat(Pipe_Jfts2Tns{:});
-        Jftr2Tns = vertcat(Pipe_Jftr2Tns{:});
-        Jft2Tns = [Jfts2Tns;Jftr2Tns];
+        Jfhs2Tns = vertcat(Pipe_Jfhs2Tns{:});
+        Jfhr2Tns = vertcat(Pipe_Jfhr2Tns{:});
+        Jfh2Tns = [Jfhs2Tns;Jfhr2Tns];
 
-        Jfts2Tnr = vertcat(Pipe_Jfts2Tnr{:});
-        Jftr2Tnr = vertcat(Pipe_Jftr2Tnr{:});
-        Jft2Tnr = [Jfts2Tnr;Jftr2Tnr];
+        Jfhs2Tnr = vertcat(Pipe_Jfhs2Tnr{:});
+        Jfhr2Tnr = vertcat(Pipe_Jfhr2Tnr{:});
+        Jfh2Tnr = [Jfhs2Tnr;Jfhr2Tnr];
 
-        Jfts2Ts = blkdiag(Pipe_Jfts2Ts{:});
-        Jftr2Ts = blkdiag(Pipe_Jftr2Ts{:});
-        Jft2Ts = [Jfts2Ts;Jftr2Ts];
+        Jfhs2Ts = blkdiag(Pipe_Jfhs2Ts{:});
+        Jfhr2Ts = blkdiag(Pipe_Jfhr2Ts{:});
+        Jfh2Ts = [Jfhs2Ts;Jfhr2Ts];
 
-        Jfts2Tr = blkdiag(Pipe_Jfts2Tr{:});
-        Jftr2Tr = blkdiag(Pipe_Jftr2Tr{:});
-        Jft2Tr = [Jfts2Tr;Jftr2Tr];
+        Jfhs2Tr = blkdiag(Pipe_Jfhs2Tr{:});
+        Jfhr2Tr = blkdiag(Pipe_Jfhr2Tr{:});
+        Jfh2Tr = [Jfhs2Tr;Jfhr2Tr];
 
 
 
