@@ -317,6 +317,16 @@ for t = 1:N
         Jfh4Tns(ids_connect,:) = [];
         Jfh4Tnr(ids_connect,:) = [];
 
+
+        %% fh5
+        
+
+
+        %% fh6
+
+
+
+
         
     end
 end
