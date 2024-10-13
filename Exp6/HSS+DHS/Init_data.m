@@ -19,14 +19,17 @@ end
 %% Variables
 Pipe_Ts = cell(npipes,1);
 Pipe_Tr = cell(npipes,1);
+Node_Ts = cell(nnodes,1);
+Node_Tr = cell(nnodes,1);
 for k = 1:npipes
     Pipe_Ts{k} = zeros(M(k)+1,N+1);
     Pipe_Tr{k} = zeros(M(k)+1,N+1);
+    Node_Ts{k} = zeros(N+1,1);
+    Node_Tr{k} = zeros(N+1,1);
 end
 Node_Ta = 0;
 Pipe_m = zeros(npipes,N+1);
 Node_m = zeros(nnodes,N+1);
 Node_H = zeros(nnodes,N+1);
 Node_Phi = zeros(nsources+nloads,N+1);
-Node_Ts = zeros(nnodes,N+1)- Node_Ta;
-Node_Tr = zeros(nnodes,N+1)- Node_Ta;
+
