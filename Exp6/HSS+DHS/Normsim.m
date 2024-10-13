@@ -10,9 +10,9 @@
 clear;clc;close all;
 DHSdata;Init_data;
 fprintf(' ======================================== \n');
+fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n 4. MacCormark scheme\n');
 scheme = input('Selected Scheme:\n');
 fprintf(' ======================================== \n');
-fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n 4. MacCormark scheme\n');
 
 for t = 1:N
     %% HSS + DHS
@@ -132,15 +132,15 @@ for t = 1:N
         Jft1Tr = [zeros(N_piece,N_piece+npipes); blkdiag(Pipe_Jftr1Tr{:})];
 
         % fh2
-        dfts2 = cell(npipes,1); dftr2 = cell(npipes,1);
+        dfhs2 = cell(npipes,1); dfhr2 = cell(npipes,1);
         for k = 1:npipes
             node2pipe = find(Ah(:,k) == -1); % supply
             pipe2node = find(Ah(:,k) == 1); % return
-            dfts2{k} = Pipe_Ts{k}(1,t+1) - Node_Ts{node2pipe}(t+1); % supply
-            dftr2{k} = Pipe_Tr{k}(1,t+1) - Node_Tr{pipe2node}(t+1); % return
+            dfhs2{k} = Pipe_Ts{k}(1,t+1) - Node_Ts{node2pipe}(t+1); % supply
+            dfhr2{k} = Pipe_Tr{k}(1,t+1) - Node_Tr{pipe2node}(t+1); % return
         end
-        fts2 = vertcat(dfts2{:}); ftr2 = vertcat(dftr2{:});
-        ft2 = [fts2;ftr2];
+        fhs2 = vertcat(dfhs2{:}); fhr2 = vertcat(dfhr2{:});
+        fh2 = [fhs2;fhr2];
 
         % Jft2Tns Jft2Tnr Jft2Ts Jft2Tr
         Pipe_Jfts2Tns = cell(npipes,1); Pipe_Jfts2Tnr = cell(npipes,1);
