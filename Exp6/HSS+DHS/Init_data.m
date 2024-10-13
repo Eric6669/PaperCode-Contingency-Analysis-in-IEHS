@@ -33,5 +33,5 @@ Node_Ta = 0;
 Pipe_M = zeros(npipes,N+1);
 Node_M = zeros(nnodes,N+1);
 Node_H = zeros(nnodes,N+1);
-Node_Phi = zeros(nsources+nloads,N+1);
+Node_Phi = zeros(nnodes,N+1);
 
