@@ -284,7 +284,38 @@ for t = 1:N
 
 
         %% fh4
+        dfh4 = zeros(nnodes,1);
+        for k = 1:nnodes
+            dfh4(k) = C*Node_M(k,t+1)*(Node_Ts{k}(t+1)-Node_Tr{k}(t+1))/Pbase-Node_Phi{k}(t+1);
+        end
+        dfh4(ids_connect,:) = [];
 
+        % Jfh4phin
+        Node_Jfh4phin = cell(nnodes,1);
+        for k = 1:nnodes
+            Node_Jfh4phin{k} = -1;
+        end
+        Jfh4phin = blkdiag(Node_Jfh4phin);
+        Jfh4phin(ids_connect,:) = [];
+
+        % Jfh4Tns Jfh4Tnr
+        Node_Jfh4Tns = cell(nnodes,1); Node_Jfh4Tnr = cell(nnodes,1);
+        for k = 1:nnodes
+            if node(k,3) == 0
+                Node_Jfh4Tns{k} = C*Node_M(k,t+1)/Pbase;
+                Node_Jfh4Tnr{k} = -C*Node_M(k,t+1)/Pbase;
+            elseif node(k,3) == 1
+                Node_Jfh4Tns{k} = 0;    
+                Node_Jfh4Tnr{k} = 0;
+            elseif node(k,3) == 2
+                Node_Jfh4Tns{k} = C*Node_M(k,t+1)/Pbase;
+                Node_Jfh4Tnr{k} = -C*Node_M(k,t+1)/Pbase;
+            end
+        end
+        Jfh4Tns = blkdiag(Node_Jfh4Tns{:});
+        Jfh4Tnr = blkdiag(Node_Jfh4Tnr{:});
+        Jfh4Tns(ids_connect,:) = [];
+        Jfh4Tnr(ids_connect,:) = [];
 
         
     end
