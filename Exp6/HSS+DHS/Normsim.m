@@ -15,17 +15,19 @@ for t = 1:N
     thermal_err = 1;
     hydraulic_err = 1;
     while hydraulic_err>1e-3||thermal_err>1e-3
-        
-        dT = [Ts(1:nloads)-To(1:nloads);Ts(nloads+1:nnodes-1)-Tr(nloads+1:nnodes-1)];
-        m_node(1:nnodes-1,1) = (-Phi)./Cp./dT.*Pbase; 
-        m = linsolve(full(Ah(1:nnodes-1,:)),m_node(1:nnodes-1));
-
-        v = m./s/rho;
-        % Update pipe&node mass flow
+        %% HSS
+        dT = Pipe_Ts(1:nloads)-Pipe_Tr(1:nloads);      
+        mfeedback = sign(m);
+        % update Ah,Bh,m
+        Ah = Ah.*repmat(mfeedback',nnodes,1);
+        Bh = Bh.*mfeedback';
+        m = abs(m);
         m_node = Ah*m;
-        for k = 1:npipes
-            Pipe_m{k}(t+1) = m(k,1);
-        end
-        for k = 1:nnodes
-            Node_m{k}(t+1) = m_node(k,1);
-        end
+        
+        
+        
+        
+        
+        Kf = 0.02*ones(npipes,1);
+
+
