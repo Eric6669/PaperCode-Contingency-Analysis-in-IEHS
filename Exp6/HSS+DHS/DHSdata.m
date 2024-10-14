@@ -88,4 +88,5 @@ else
 	Bh = 0;
 end
 Afull = full(Ah);
+ids_source = find(node(:,3)==0); ids_connect = find(node(:,3)==1);  ids_load = find(node(:,3)==2);
 
