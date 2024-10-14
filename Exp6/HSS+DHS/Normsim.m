@@ -321,11 +321,30 @@ for t = 1:N
         %% fh5
         dfh5 = zeros(npipes+1,1);
         if isAnnular == 1
-            dfh5(1:npipes,1) = Ah(1:nnodes-1,:)*Pipe_M(:,t+1) - Node_M(:,t+1);
+            dfh5(1:npipes,1) = Ah(2:nnodes,:)*Pipe_M(:,t+1) - Node_M(2:nnodes,t+1);
             dfh5(npipes+1,1) = Bh*(Kf.*abs(Pipe_M(:,t+1)).*Pipe_M(:,t+1));
         elseif isDendritic == 1
             dfh5 = Ah*Pipe_M(:,t+1) - Node_M(:,t+1);
         end
+        fh5 = dfh5; 
+
+        % Jfh5M Jfh5Mn
+        if isAnnular == 1
+            Jfh5Mn = zeros(npipes+1,nnodes);
+            for k = 1:npipes+1
+                Jfh5Mn(k,k) = -1;
+            end
+            Jfh5Mn(npipes+1,nnodes) = 0;
+            
+
+
+
+        if isAnnular == 1
+            Jfh5M = [Ah(2:nnodes,:); 2*Bh.*(Kf'.*abs(Pipe_M(:,t+1)'))];
+        elseif isDendritic == 1
+            Jfh5M = Ah;
+        end
+
 
 
         %% fh6
