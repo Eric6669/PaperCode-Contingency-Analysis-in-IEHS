@@ -380,11 +380,37 @@ for t = 1:N
         end
 
         %% fh6
+        dfh6 = Ah*Pipe_H(:,t+1) - Node_H(:,t+1);
+        fh6 = dfh6;
+
+        % Jfh6Hn Jfh6H
+        Jfh6Hn = -eye(nnodes,nnodes);
+        Jfh6Hn(ids_source,:) = [];
+        Jfh6H = Ah(2:nnodes,:);
+
+        %% fh7
+        dfh7 = Pipe_H(:,t+1) - Kf.*abs(Pipe_M(:,t+1)).*Pipe_M(:,t+1);
+        % Jfh7H
+        Jfh7H = eye(npipes,npipes);
+
+        %% fh8
+        dfhphin8 = Node_Phi(:,t+1) - Set_Phind;
+        dfhTns8 = Node_Ts{ids_source}(t+1) - Set_Tsnd;
+        dfhTnr8 = Node_Tr{ids_load}(t+1) - Set_Trnd;
+        dfhHn8 = Node_H(ids_source,:) - Set_Hnd;
+
+        if length(ids_source)>1
+            fh8 = [dfhphin8([ids_unbalance_source,ids_load]); dfhTns8; dfhTnr8; dfhHn8];
+        elseif length(ids_source)==1
+            fh8 = [dfhphin8(ids_load); dfhTns8; dfhTnr8; dfhHn8];
+        end
+
+        % Jfh8
+       
 
 
 
 
-        
     end
 end
 
