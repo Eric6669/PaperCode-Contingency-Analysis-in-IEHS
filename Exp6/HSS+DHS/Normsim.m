@@ -318,8 +318,15 @@ for t = 1:N
         Jfh4Tnr(ids_connect,:) = [];
 
 
+        H = 
         %% fh5
-        
+        dfh5 = zeros(npipes+1,1);
+        if isAnnular == 1
+            dfh5(1:npipes,1) = Ah*Pipe_M(1:npipes-1,t+1) - Node_M(:,t+1);
+            dfh5(npipes+1,1) = 
+        elseif isDendritic == 1
+            dfh5 = Ah*Pipe_M(:,t+1) - Node_M(:,t+1);
+        end
 
 
         %% fh6
