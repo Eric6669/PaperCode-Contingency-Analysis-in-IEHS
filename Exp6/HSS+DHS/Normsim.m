@@ -22,6 +22,7 @@ for t = 1:N
         %% Numerical methods parameters
         v = Pipe_M(:,t+1)'./s./rho;
         r = C*Pipe_M(:,t+1)'.*lamda;
+        Kf = 0.02*ones(npipes,1);
 
         switch scheme
             case 1
@@ -317,13 +318,11 @@ for t = 1:N
         Jfh4Tns(ids_connect,:) = [];
         Jfh4Tnr(ids_connect,:) = [];
 
-
-        H = 
         %% fh5
         dfh5 = zeros(npipes+1,1);
         if isAnnular == 1
-            dfh5(1:npipes,1) = Ah*Pipe_M(1:npipes-1,t+1) - Node_M(:,t+1);
-            dfh5(npipes+1,1) = 
+            dfh5(1:npipes,1) = Ah(1:nnodes-1,:)*Pipe_M(:,t+1) - Node_M(:,t+1);
+            dfh5(npipes+1,1) = Bh*(Kf.*abs(Pipe_M(:,t+1)).*Pipe_M(:,t+1));
         elseif isDendritic == 1
             dfh5 = Ah*Pipe_M(:,t+1) - Node_M(:,t+1);
         end
