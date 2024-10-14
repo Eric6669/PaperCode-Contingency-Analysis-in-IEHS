@@ -89,4 +89,6 @@ else
 end
 Afull = full(Ah);
 ids_source = find(node(:,3)==0); ids_connect = find(node(:,3)==1);  ids_load = find(node(:,3)==2);
-
+if length(ids_source)>1
+    ids_unbalance_source = ids_source(2:end);
+end
