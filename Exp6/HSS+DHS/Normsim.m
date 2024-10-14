@@ -406,7 +406,19 @@ for t = 1:N
         end
 
         % Jfh8
-       
+        Jfhphin8_phin = eye(nnodes,nnodes);
+        Jfhphin8_phin([ids_balance_source,ids_connect],:) = []; Jfhphin8_phin(:,ids_connect) = [];
+        JfhTns8_Tns = eye(nnodes,nnodes);
+        JfhTns8_Tns([ids_load,ids_connect],:) = []; 
+        JfhTnr8_Tnr = eye(nnodes,nnodes);
+        JfhTnr8_Tnr([ids_source,ids_connect],:) = [];
+        JfhHn8_Hn = eye(nnodes,nnodes);
+        JfhHn8_Hn([ids_load,ids_connect,ids_unbalance_source],:) = [];
+
+        Jfh8_phin = [Jfhphin8_phin; zeros(nsources+nloads+1,nnodes-nconnects)];
+        Jfh8_Tns = [zeros(nloads+nsources-1,nnodes); JfhTns8_Tns; zeros(nloads+1,nnodes)];
+        Jfh8_Tnr = [zeros(nloads+2*nsources-1,nnodes); JfhTnr8_Tnr; zeros(1,nnodes)];
+        Jfh8_Hn = [zeros(2*nloads+2*nsources-1,nnodes); JfhHn8_Hn];
 
 
 
