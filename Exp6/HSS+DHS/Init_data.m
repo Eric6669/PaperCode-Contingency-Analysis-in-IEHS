@@ -36,3 +36,7 @@ Node_M = zeros(nnodes,N+1);
 Node_H = zeros(nnodes,N+1);
 Node_Phi = zeros(nnodes,N+1);
 
+Set_Phind = readtable('MySet.xlsx','Set_Phind');
+Set_Tsnd = readtable('MySet.xlsx','Set_Tsnd');
+Set_Trnd = readtable('MySet.xlsx','Set_Trnd');
+Set_Hnd = readtable('MySet.xlsx','Set_Hnd');
