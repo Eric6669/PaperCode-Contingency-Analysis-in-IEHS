@@ -314,8 +314,8 @@ for t = 1:N
         Jfhs3Ts(ids_source,:) = []; Jfhs3Ts(:,ids_source) = [];
         Jfhr3Tr = blkdiag(Node_Jfhr3Tr{:});
         Jfhr3Tr(ids_load,:) = []; Jfhr3Tr(:,ids_load) = [];
-        Jfh3Ts = [Jfhs3Ts;zeros(nloads+nconnects,N_piece+npipes)];
-        Jfh3Tr = [zeros(nconnects+nsources,N_piece+npipes);Jfhr3Tr];
+        Jfh3Ts = [Jfhs3Ts;zeros(nsources+nconnects,N_piece+npipes)];
+        Jfh3Tr = [zeros(nconnects+nloads,N_piece+npipes);Jfhr3Tr];
 
         %% fh4
         dfh4 = zeros(nnodes,1);
@@ -323,6 +323,7 @@ for t = 1:N
             dfh4(k) = C*Node_M(k,t+1)*(Node_Ts{k}(t+1)-Node_Tr{k}(t+1))/Pbase-Node_Phi(k,t+1);
         end
         dfh4(ids_connect,:) = [];
+        fh4 = dfh4;
 
         % Jfh4phin
         Node_Jfh4phin = cell(nnodes,1);
@@ -354,7 +355,8 @@ for t = 1:N
         %% fh5
         dfh5 = zeros(npipes+1,1);
         if isAnnular == 1
-            dfh5(1:npipes,1) = Ah(2:nnodes,:)*Pipe_M(:,t+1) - Node_M(2:nnodes,t+1);
+            % dfh5(1:npipes,1) = Ah(2:nnodes,:)*Pipe_M(:,t+1) - Node_M(2:nnodes,t+1);
+            dfh5(1:npipes,1) = Ah(setdiff(1:nnodes,ids_balance_source),:)*Pipe_M(:,t+1) - Node_M(setdiff(1:nnodes,ids_balance_source),t+1);
             dfh5(npipes+1,1) = Bh*(Kf.*abs(Pipe_M(:,t+1)).*Pipe_M(:,t+1));
         elseif isDendritic == 1
             dfh5 = Ah*Pipe_M(:,t+1) - Node_M(:,t+1);
@@ -374,30 +376,43 @@ for t = 1:N
         end
         % Jfh5M 
         if isAnnular == 1
-            Jfh5M = [Ah(2:nnodes,:); 2*Bh.*(Kf'.*abs(Pipe_M(:,t+1)'))];
+            % Jfh5M = [Ah(2:nnodes,:); 2*Bh.*(Kf'.*abs(Pipe_M(:,t+1)'))];
+            Jfh5M = [Ah(setdiff(1:nnodes,ids_balance_source),:); 2*Bh.*(Kf'.*abs(Pipe_M(:,t+1)'))];
         elseif isDendritic == 1
             Jfh5M = Ah;
         end
 
         %% fh6
-        dfh6 = Ah*Pipe_H(:,t+1) - Node_H(:,t+1);
+        % dfh6 = Ah(2:nnodes,:)*Pipe_H(:,t+1) - Node_H(2:nnodes,t+1);
+        dfh6 = Ah(setdiff(1:nnodes,ids_balance_source),:)*Pipe_H(:,t+1) - Node_H(setdiff(1:nnodes,ids_balance_source),t+1);
         fh6 = dfh6;
 
         % Jfh6Hn Jfh6H
         Jfh6Hn = -eye(nnodes,nnodes);
         Jfh6Hn(ids_source,:) = [];
-        Jfh6H = Ah(2:nnodes,:);
+        % Jfh6H = Ah(2:nnodes,:);
+        Jfh6H = Ah(setdiff(1:nnodes,ids_balance_source),:);
 
         %% fh7
-        dfh7 = Pipe_H(:,t+1) - Kf.*abs(Pipe_M(:,t+1)).*Pipe_M(:,t+1);
+        fh7 = Pipe_H(:,t+1) - Kf.*abs(Pipe_M(:,t+1)).*Pipe_M(:,t+1);
         % Jfh7H
         Jfh7H = eye(npipes,npipes);
 
         %% fh8
         dfhphin8 = Node_Phi(:,t+1) - Set_Phind;
-        dfhTns8 = Node_Ts{ids_source}(t+1) - Set_Tsnd;
-        dfhTnr8 = Node_Tr{ids_load}(t+1) - Set_Trnd;
-        dfhHn8 = Node_H(ids_source,:) - Set_Hnd;
+        dfhTns8 = zeros(length(ids_source),1);
+        dfhTnr8 = zeros(length(ids_load),1);
+        dfhHn8 = zeros(length(ids_balance_source),1);
+
+        for i = 1:length(ids_source)
+            dfhTns8(i) = Node_Ts{ids_source(i)}(t+1) - Set_Tsnd(i); 
+        end
+        for i = 1:length(ids_load)
+            dfhTnr8(i) = Node_Tr{ids_load(i)}(t+1) - Set_Trnd(i); 
+        end
+        for i = 1:length(ids_balance_source)
+            dfhHn8(i) = Node_H(ids_balance_source(i),t+1) - Set_Hnd(i);
+        end
 
         if length(ids_source)>1
             fh8 = [dfhphin8([ids_unbalance_source,ids_load]); dfhTns8; dfhTnr8; dfhHn8];
@@ -407,19 +422,31 @@ for t = 1:N
 
         % Jfh8
         Jfhphin8_phin = eye(nnodes,nnodes);
-        Jfhphin8_phin([ids_balance_source,ids_connect],:) = []; Jfhphin8_phin(:,ids_connect) = [];
+        Jfhphin8_phin([ids_balance_source;ids_connect],:) = []; Jfhphin8_phin(:,ids_connect) = [];
         JfhTns8_Tns = eye(nnodes,nnodes);
-        JfhTns8_Tns([ids_load,ids_connect],:) = []; 
+        JfhTns8_Tns([ids_load;ids_connect],:) = []; 
         JfhTnr8_Tnr = eye(nnodes,nnodes);
-        JfhTnr8_Tnr([ids_source,ids_connect],:) = [];
+        JfhTnr8_Tnr([ids_source;ids_connect],:) = [];
         JfhHn8_Hn = eye(nnodes,nnodes);
-        JfhHn8_Hn([ids_load,ids_connect,ids_unbalance_source],:) = [];
+        JfhHn8_Hn([ids_load;ids_connect;ids_unbalance_source],:) = [];
 
         Jfh8_phin = [Jfhphin8_phin; zeros(nsources+nloads+1,nnodes-nconnects)];
         Jfh8_Tns = [zeros(nloads+nsources-1,nnodes); JfhTns8_Tns; zeros(nloads+1,nnodes)];
         Jfh8_Tnr = [zeros(nloads+2*nsources-1,nnodes); JfhTnr8_Tnr; zeros(1,nnodes)];
         Jfh8_Hn = [zeros(2*nloads+2*nsources-1,nnodes); JfhHn8_Hn];
 
+        d_thermal = [fh1;fh2;fh3;fh4;fh5;fh6;fh7;fh8];
+        J_thermal = [zeros(2*N_piece,3*nnodes-nconnects) Jfh1Ts Jfh1Tr zeros(2*N_piece,2*npipes+2*nnodes-nconnects);
+                    zeros(2*npipes,nnodes-nconnects) Jfh2Tns Jfh2Tnr Jfh2Ts Jfh2Tr zeros(2*npipes,2*npipes+2*nnodes-nconnects);
+                    zeros(nnodes+nconnects,nnodes-nconnects) Jfh3Tns Jfh3Tnr Jfh3Ts Jfh3Tr zeros(nnodes+nconnects,2*npipes+2*nnodes-nconnects);
+                    Jfh4phin Jfh4Tns Jfh4Tnr zeros(nnodes-nconnects,2*N_piece+4*npipes+2*nnodes-nconnects);
+                    zeros(npipes+1,2*N_piece+2*npipes+3*nnodes-nconnects) Jfh5Mn Jfh5M zeros(npipes+1,nnodes+npipes);
+                    zeros(nnodes-1,2*N_piece+3*npipes+4*nnodes-2*nconnects) Jfh6Hn Jfh6H;
+                    zeros(npipes,2*N_piece+3*npipes+5*nnodes-2*nconnects) Jfh7H;
+                    Jfh8_phin Jfh8_Tns Jfh8_Tnr zeros(2*nnodes-2*nconnects,2*N_piece+3*npipes+nnodes-nconnects) Jfh8_Hn zeros(2*nnodes-2*nconnects,npipes)];
+        delta_X_thermal = -J_thermal\d_thermal;
+        thermal_error = max(abs(d_thermal));
+        
 
 
 
