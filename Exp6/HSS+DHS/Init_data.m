@@ -22,18 +22,18 @@ Pipe_Tr = cell(npipes,1);
 Node_Ts = cell(nnodes,1);
 Node_Tr = cell(nnodes,1);
 for k = 1:npipes
-    Pipe_Ts{k} = zeros(M(k)+1,N+1);
-    Pipe_Tr{k} = zeros(M(k)+1,N+1);
+    Pipe_Ts{k} = 80*ones(M(k)+1,N+1);
+    Pipe_Tr{k} = 40*ones(M(k)+1,N+1);
 end
 for k = 1:nnodes
-    Node_Ts{k} = zeros(N+1,1);
-    Node_Tr{k} = zeros(N+1,1);
+    Node_Ts{k} = 80*ones(N+1,1);
+    Node_Tr{k} = 40*ones(N+1,1);
 end
 Node_Ta = 0;
-Pipe_M = zeros(npipes,N+1);
-Pipe_H = zeros(npipes,N+1);
-Node_M = zeros(nnodes,N+1);
-Node_H = zeros(nnodes,N+1);
+Pipe_M = 10*ones(npipes,N+1);
+Pipe_H = 100*ones(npipes,N+1);
+Node_M = 10*ones(nnodes,N+1);
+Node_H = 100*ones(nnodes,N+1);
 Node_Phi = zeros(nnodes,N+1);
 
 Set_Phind = readtable('MySet.xlsx','Sheet','Set_Phind');
