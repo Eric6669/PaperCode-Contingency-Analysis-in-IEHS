@@ -30,9 +30,9 @@ for k = 1:nnodes
     Node_Tr{k} = 40*ones(N+1,1);
 end
 Node_Ta = 0;
-Pipe_M = 10*ones(npipes,N+1);
+Pipe_M = 20*ones(npipes,N+1);
 Pipe_H = 100*ones(npipes,N+1);
-Node_M = 10*ones(nnodes,N+1);
+Node_M = 20*ones(nnodes,N+1);
 Node_H = 100*ones(nnodes,N+1);
 Node_Phi = zeros(nnodes,N+1);
 
