@@ -543,10 +543,11 @@ for t = 1:N
                     zeros(nnodes-1,2*N_piece+3*npipes+4*nnodes-2*nconnects) Jfh6Hn Jfh6H;
                     zeros(npipes,2*N_piece+2*npipes+4*nnodes-2*nconnects) Jfh7M zeros(npipes,nnodes) Jfh7H;
                     Jfh8_phin Jfh8_Tns Jfh8_Tnr zeros(2*nnodes-2*nconnects,2*N_piece+3*npipes+nnodes-nconnects) Jfh8_Hn zeros(2*nnodes-2*nconnects,npipes)];
-        delta_X_thermal = -J_thermal\d_thermal;
+        dX_thermal = -sparse(J_thermal)\d_thermal;
         thermal_error = max(abs(d_thermal));
 
         
+
         
 
 
