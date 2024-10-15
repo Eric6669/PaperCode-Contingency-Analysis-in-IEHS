@@ -6,8 +6,8 @@
 %  * @LastEditors: Ke Wang
 %  * @LastEditTime: 2024-10-11 15:12:06
 %  */
-tau = 20;
-tsim = 3600*6; % total simulation time 12h
+tau = 50;
+tsim = 3600; % total simulation time 12h
 N = tsim/tau; % 1<=t<=N  N=120
 h = 500; % dx = 250m
 M = round(len./h); % 1<=x<=M
@@ -33,8 +33,10 @@ Node_Ta = 0;
 Pipe_M = 20*ones(npipes,N+1);
 Pipe_H = 100*ones(npipes,N+1);
 Node_M = 20*ones(nnodes,N+1);
+Node_M(ids_connect,:) = 0;
 Node_H = 100*ones(nnodes,N+1);
-Node_Phi = zeros(nnodes,N+1);
+Node_Phi = 20*ones(nnodes,N+1);
+Node_Phi(ids_connect,:) = 0;
 
 Set_Phind = readtable('MySet.xlsx','Sheet','Set_Phind');
 Set_Tsnd = readtable('MySet.xlsx','Sheet','Set_Tsnd');
