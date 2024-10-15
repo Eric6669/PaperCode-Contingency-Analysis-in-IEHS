@@ -360,6 +360,56 @@ for t = 1:N
         Jfh3Ts = [Jfhs3Ts;zeros(nsources+nconnects,N_piece+npipes)];
         Jfh3Tr = [zeros(nconnects+nloads,N_piece+npipes);Jfhr3Tr];
 
+        % Jfh3Mn
+        Jfhs3Mn = zeros(nnodes,nnodes); Jfhr3Mn = zeros(nnodes,nnodes);
+        
+        for k = 1:nnodes
+            % supply
+            if node(k,3) == 2
+                Jfhs3Mn(k,k) = -Node_Tr{k}(t+1);
+            end
+            % return
+            if node(k,3) == 0
+                Jfhr3Mn(k,k) = -Node_Tr{k}(t+1);
+            end
+        end
+        Jfhs3Mn(ids_source,:) = []; Jfhs3Mn(:,ids_connect) = [];
+        Jfhr3Mn(ids_load,:) = []; Jfhr3Mn(:,ids_connect) = [];
+        Jfh3Mn = [Jfhs3Mn; Jfhr3Mn];
+
+
+        % Jfh3M
+        Node_Jfhs3M = zeros(nnodes,npipes); Node_Jfhr3M = zeros(nnodes,npipes);
+        for k = 1:nnodes
+            if ismember(node(k,3),[1,2])   
+                pipe2nodes = find(Ah(k,:)==1);
+                node2pipes = find(Ah(k,:)==-1);
+                for i = 1:length(pipe2nodes)
+                    Node_Jfhs3M(k,pipe2nodes(i)) = Pipe_Ts{pipe2nodes(i)}(end,t+1);
+                end
+                for i = 1:length(node2pipes)
+                    Node_Jfhs3M(k,node2pipes(i)) = - Node_Ts{k}(t+1);
+                end
+            end
+        end
+        Node_Jfhs3M(ids_source,:) = [];
+
+        for k = 1:nnodes
+            if ismember(node(k,3),[0,1])
+                pipe2noder = find(Ah(k,:)==-1);
+                node2piper = find(Ah(k,:)==1);
+                for i = 1:length(pipe2noder)
+                    Node_Jfhr3M(k,pipe2noder(i)) = Pipe_Ts{pipe2noder(i)}(end,t+1);
+                end
+                for i = 1:length(node2piper)
+                    Node_Jfhr3M(k,node2piper(i)) = - Node_Ts{k}(t+1);
+                end
+            end
+        end
+        Node_Jfhr3M(ids_load,:) = [];
+        Jfh3M = [Node_Jfhs3M; Node_Jfhr3M];
+
+
         %% fh4
         dfh4 = zeros(nnodes,1);
         for k = 1:nnodes
@@ -394,6 +444,13 @@ for t = 1:N
         Jfh4Tnr = blkdiag(Node_Jfh4Tnr{:});
         Jfh4Tns(ids_connect,:) = [];
         Jfh4Tnr(ids_connect,:) = [];
+
+        % Jfh4Mn
+        Jfh4Mn = zeros(nnodes,nnodes);
+        for k = 1:nnodes
+            Jfh4Mn(k,k) = -1;
+        end
+        Jfh4Mn(ids_connect,:) = []; Jfh4Mn(:,ids_connect) = [];
 
         %% fh5
         dfh5 = zeros(npipes+1,1);
@@ -478,9 +535,9 @@ for t = 1:N
         Jfh8_Hn = [zeros(2*nloads+2*nsources-1,nnodes); JfhHn8_Hn];
 
         d_thermal = [fh1;fh2;fh3;fh4;fh5;fh6;fh7;fh8];
-        J_thermal = [zeros(2*N_piece,3*nnodes-nconnects) Jfh1Ts Jfh1Tr zeros(2*N_piece,nnodes-nconnects) Jfh1M zerps(2*N_piece,nnodes+npipes);
+        J_thermal = [zeros(2*N_piece,3*nnodes-nconnects) Jfh1Ts Jfh1Tr zeros(2*N_piece,nnodes-nconnects) Jfh1M zeros(2*N_piece,nnodes+npipes);
                     zeros(2*npipes,nnodes-nconnects) Jfh2Tns Jfh2Tnr Jfh2Ts Jfh2Tr zeros(2*npipes,2*npipes+2*nnodes-nconnects);
-                    zeros(nnodes+nconnects,nnodes-nconnects) Jfh3Tns Jfh3Tnr Jfh3Ts Jfh3Tr zeros(nnodes+nconnects,nnodes-nconnects) Jfh3M zeros(nnodes+nconnects,nnodes+npipes);
+                    zeros(nnodes+nconnects,nnodes-nconnects) Jfh3Tns Jfh3Tnr Jfh3Ts Jfh3Tr Jfh3Mn Jfh3M zeros(nnodes+nconnects,nnodes+npipes);
                     Jfh4phin Jfh4Tns Jfh4Tnr zeros(nnodes-nconnects,2*N_piece+2*npipes) Jfh4Mn zeros(nnodes-nconnects, nnodes+2*npipes);
                     zeros(npipes+1,2*N_piece+2*npipes+3*nnodes-nconnects) Jfh5Mn Jfh5M zeros(npipes+1,nnodes+npipes);
                     zeros(nnodes-1,2*N_piece+3*npipes+4*nnodes-2*nconnects) Jfh6Hn Jfh6H;
@@ -488,6 +545,8 @@ for t = 1:N
                     Jfh8_phin Jfh8_Tns Jfh8_Tnr zeros(2*nnodes-2*nconnects,2*N_piece+3*npipes+nnodes-nconnects) Jfh8_Hn zeros(2*nnodes-2*nconnects,npipes)];
         delta_X_thermal = -J_thermal\d_thermal;
         thermal_error = max(abs(d_thermal));
+
+        
         
 
 
