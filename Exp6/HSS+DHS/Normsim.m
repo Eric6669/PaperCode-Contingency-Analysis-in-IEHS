@@ -132,6 +132,37 @@ for t = 1:N
         Jfh1Ts = [blkdiag(Pipe_Jfhs1Ts{:}); zeros(N_piece,N_piece+npipes)];
         Jfh1Tr = [zeros(N_piece,N_piece+npipes); blkdiag(Pipe_Jfhr1Tr{:})];
 
+        % Jfh1M
+        Pipe_Jfhs1M = cell(npipes,1); Pipe_Jfhr1M = cell(npipes,1);
+        for k = 1:npipes
+            Pipe_Jfhs1M{k} = zeros(M(k),1);
+            Pipe_Jfhr1M{k} = zeros(M(k),1);
+        end
+        for k = 1:npipes
+            for i = 1:M(k)
+                switch scheme
+                    case 1
+                        % EIS
+                        Pipe_Jfhs1M{k}(i) = tau/(rho*s(k)*h)*Pipe_Ts{k}(i+1,t+1) - tau/(rho*s(k)*h)*Pipe_Ts{k}(i,t+1);
+                        Pipe_Jfhr1M{k}(i) = tau/(rho*s(k)*h)*Pipe_Tr{k}(i+1,t+1) - tau/(rho*s(k)*h)*Pipe_Tr{k}(i,t+1);
+                    case 2
+                        % CIS
+                        Pipe_Jfhs1M{k}(i) = tau/(rho*s(k)*h)*Pipe_Tr{k}(i+1,t+1) - tau/(rho*s(k)*h)*Pipe_Ts{k}(i,t) - tau/(rho*s(k)*h)*Pipe_Ts{k}(i,t+1) + tau/(rho*s(k)*h)*Pipe_Ts{k}(i+1,t);
+                        Pipe_Jfhr1M{k}(i) = tau/(rho*s(k)*h)*Pipe_Tr{k}(i+1,t+1) - tau/(rho*s(k)*h)*Pipe_Tr{k}(i,t) - tau/(rho*s(k)*h)*Pipe_Tr{k}(i,t+1) + tau/(rho*s(k)*h)*Pipe_Tr{k}(i+1,t);
+                    case 3
+                        % MOC
+                        Pipe_Jfhs1M{k} = zeros(M(k),1);
+                        Pipe_Jfhr1M{k} = zeros(M(k),1);
+                    case 4
+                        % MCS
+                        Pipe_Jfhs1M{k} = zeros(M(k),1);
+                        Pipe_Jfhr1M{k} = zeros(M(k),1);
+                end
+            end
+        end
+        Jfh1M = [blkdiag(Pipe_Jfhs1M{:}); blkdiag(Pipe_Jfhr1M{:})];
+
+
         %% fh2
         dfhs2 = cell(npipes,1); dfhr2 = cell(npipes,1);
         for k = 1:npipes
@@ -447,10 +478,10 @@ for t = 1:N
         Jfh8_Hn = [zeros(2*nloads+2*nsources-1,nnodes); JfhHn8_Hn];
 
         d_thermal = [fh1;fh2;fh3;fh4;fh5;fh6;fh7;fh8];
-        J_thermal = [zeros(2*N_piece,3*nnodes-nconnects) Jfh1Ts Jfh1Tr zeros(2*N_piece,2*npipes+2*nnodes-nconnects);
+        J_thermal = [zeros(2*N_piece,3*nnodes-nconnects) Jfh1Ts Jfh1Tr zeros(2*N_piece,nnodes-nconnects) Jfh1M zerps(2*N_piece,nnodes+npipes);
                     zeros(2*npipes,nnodes-nconnects) Jfh2Tns Jfh2Tnr Jfh2Ts Jfh2Tr zeros(2*npipes,2*npipes+2*nnodes-nconnects);
-                    zeros(nnodes+nconnects,nnodes-nconnects) Jfh3Tns Jfh3Tnr Jfh3Ts Jfh3Tr zeros(nnodes+nconnects,2*npipes+2*nnodes-nconnects);
-                    Jfh4phin Jfh4Tns Jfh4Tnr zeros(nnodes-nconnects,2*N_piece+4*npipes+2*nnodes-nconnects);
+                    zeros(nnodes+nconnects,nnodes-nconnects) Jfh3Tns Jfh3Tnr Jfh3Ts Jfh3Tr zeros(nnodes+nconnects,nnodes-nconnects) Jfh3M zeros(nnodes+nconnects,nnodes+npipes);
+                    Jfh4phin Jfh4Tns Jfh4Tnr zeros(nnodes-nconnects,2*N_piece+2*npipes) Jfh4Mn zeros(nnodes-nconnects, nnodes+2*npipes);
                     zeros(npipes+1,2*N_piece+2*npipes+3*nnodes-nconnects) Jfh5Mn Jfh5M zeros(npipes+1,nnodes+npipes);
                     zeros(nnodes-1,2*N_piece+3*npipes+4*nnodes-2*nconnects) Jfh6Hn Jfh6H;
                     zeros(npipes,2*N_piece+2*npipes+4*nnodes-2*nconnects) Jfh7M zeros(npipes,nnodes) Jfh7H;
