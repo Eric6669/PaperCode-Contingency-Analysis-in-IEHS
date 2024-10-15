@@ -544,11 +544,45 @@ for t = 1:N
                     zeros(npipes,2*N_piece+2*npipes+4*nnodes-2*nconnects) Jfh7M zeros(npipes,nnodes) Jfh7H;
                     Jfh8_phin Jfh8_Tns Jfh8_Tnr zeros(2*nnodes-2*nconnects,2*N_piece+3*npipes+nnodes-nconnects) Jfh8_Hn zeros(2*nnodes-2*nconnects,npipes)];
         dX_thermal = -sparse(J_thermal)\d_thermal;
-        thermal_error = max(abs(d_thermal));
+        thermal_err = max(abs(d_thermal));
 
-        
+        delta_Node_Phi = dX_thermal(1:nsources+nloads);
+        delta_Node_Ts = dX_thermal(nsources+nloads+1:nnodes+nsources+nloads);
+        delta_Node_Tr = dX_thermal(nnodes+nsources+nloads+1:2*nnodes+nsources+nloads);
+        delta_Pipe_Ts = dX_thermal(2*nnodes+nsources+nloads+1:2*nnodes+nsources+nloads+N_piece+npipes);
+        delta_Pipe_Tr = dX_thermal(2*nnodes+nsources+nloads+N_piece+npipes+1:2*nnodes+nsources+nloads+2*N_piece+2*npipes);
+        delta_Node_M = dX_thermal(2*nnodes+nsources+nloads+2*N_piece+2*npipes+1:3*nnodes+nsources+nloads+2*N_piece+2*npipes-nconnects);
+        delta_Pipe_M = dX_thermal(3*nnodes+nsources+nloads+2*N_piece+2*npipes-nconnects+1:3*nnodes+nsources+nloads+2*N_piece+3*npipes-nconnects);
+        delta_Node_H = dX_thermal(3*nnodes+nsources+nloads+2*N_piece+3*npipes-nconnects+1:4*nnodes+nsources+nloads+2*N_piece+3*npipes-nconnects);
+        delta_Pipe_H = dX_thermal(4*nnodes+nsources+nloads+2*N_piece+3*npipes-nconnects+1:4*nnodes+nsources+nloads+2*N_piece+4*npipes-nconnects);
 
-        
+        % ids_source differ in cases
+        Node_Phi(1,t+1) = Node_Phi(1,t+1) + delta_Node_Phi(1);
+        Node_Phi(ids_load,t+1) = Node_Phi(ids_load,t+1) + delta_Node_Phi(setdiff(1:length(delta_Node_Phi),1));
+
+        Node_M(1,t+1) = Node_M(1,t+1) + delta_Node_M(1);
+        Node_M(ids_load,t+1) = Node_M(ids_load,t+1) + delta_Node_M(setdiff(1:length(delta_Node_M),1));
+
+        for k = 1:nnodes
+            Node_Ts{k}(t+1) = Node_Ts{k}(t+1) + delta_Node_Ts(k);
+            Node_Tr{k}(t+1) = Node_Tr{k}(t+1) + delta_Node_Tr(k);
+            Node_H(k,t+1) = Node_H(k,t+1) + delta_Node_H(k);
+        end
+        for k = 1:npipes
+            for i = 1:(M(k)+1)
+                delta_id = 0;
+                for i1 = 1:(k-1)
+                    delta_id = delta_id + (M(i1)+1);
+                end
+                delta_id = delta_id + i;
+                Pipe_Ts{k}(i,t+1) = Pipe_Ts{k}(i,t+1) + delta_Pipe_Ts(delta_id);
+                Pipe_Tr{k}(i,t+1) = Pipe_Tr{k}(i,t+1) + delta_Pipe_Tr(delta_id);
+            end
+        end
+        for k = 1:npipes
+            Pipe_M(k,t+1) = Pipe_M(k,t+1) + delta_Pipe_M(k);
+            Pipe_H(k,t+1) = Pipe_H(k,t+1) + delta_Pipe_H(k);
+        end
 
 
 
