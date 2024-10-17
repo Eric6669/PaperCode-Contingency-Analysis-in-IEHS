@@ -22,7 +22,7 @@ for t = 1:N
         %% Numerical methods parameters
         v = Pipe_M(:,t+1)'./s./rho;
         r = C*Pipe_M(:,t+1)'.*lamda;
-        Kf = 0.02*ones(npipes,1);
+        Kf = 0.01*ones(npipes,1);
 
         switch scheme
             case 1
@@ -252,7 +252,8 @@ for t = 1:N
                 for i = 1:length(node2piper)
                     dfh3r{k} = dfh3r{k} - Pipe_M(node2piper(i),t+1)*Node_Tr{k}(t+1);
                 end
-                dfh3r{k} = dfh3r{k} - Node_M(k,t+1)*Node_Tr{k}(t+1);
+                % take care
+                dfh3r{k} = dfh3r{k} + Node_M(k,t+1)*Node_Tr{k}(t+1);
             end
         end
         fh3s = vertcat(dfh3s{:});
@@ -300,7 +301,8 @@ for t = 1:N
                 for i = 1:length(node2piper)
                     Node_Jfhr3Tnr{k} = Node_Jfhr3Tnr{k} - Pipe_M(node2piper(i),t+1);
                 end
-                Node_Jfhr3Tnr{k} = Node_Jfhr3Tnr{k} - Node_M(k,t+1);
+                % take care
+                Node_Jfhr3Tnr{k} = Node_Jfhr3Tnr{k} + Node_M(k,t+1);
             elseif node(k,3) == 2
                 Node_Jfhr3Tnr{k} = 0;
             end
@@ -395,7 +397,7 @@ for t = 1:N
         Node_Jfhs3M(ids_source,:) = [];
 
         for k = 1:nnodes
-            if ismember(node(k,3),[0,1])
+            if node(k,3) == 1
                 pipe2noder = find(Ah(k,:)==-1);
                 node2piper = find(Ah(k,:)==1);
                 for i = 1:length(pipe2noder)
@@ -403,6 +405,15 @@ for t = 1:N
                 end
                 for i = 1:length(node2piper)
                     Node_Jfhr3M(k,node2piper(i)) = - Node_Tr{k}(t+1);
+                end
+            elseif node(k,3) == 0
+                pipe2noder = find(Ah(k,:)==-1);
+                node2piper = find(Ah(k,:)==1);
+                for i = 1:length(pipe2noder)
+                    Node_Jfhr3M(k,pipe2noder(i)) = Pipe_Tr{pipe2noder(i)}(end,t+1);
+                end
+                for i = 1:length(node2piper)
+                    Node_Jfhr3M(k,node2piper(i)) = Node_Tr{k}(t+1);
                 end
             end
         end
@@ -484,7 +495,7 @@ for t = 1:N
         end
 
         %% fh6
-        dfh6 = (-Ah(setdiff(1:nnodes,ids_balance_source),:)')*Node_H(setdiff(1:nnodes,ids_balance_source),t+1) - Pipe_H(:,t+1);
+        dfh6 = (-Ah')*Node_H(:,t+1) - Pipe_H(:,t+1);
         fh6 = dfh6;
 
         % Jfh6Hn Jfh6H
@@ -584,9 +595,34 @@ for t = 1:N
             Pipe_M(k,t+1) = Pipe_M(k,t+1) + delta_Pipe_M(k);
             Pipe_H(k,t+1) = Pipe_H(k,t+1) + delta_Pipe_H(k);
         end
-
-
-
     end
 end
+
+%% Fig
+t = 1:N+1;
+figure(1);
+subplot(2,1,1);
+for i = 1:nnodes
+    plot(t,Node_M(i,t));hold on;
+end
+title('NodeM-t'); xlabel('t'); ylabel('M(kg/s)');
+
+subplot(2,1,2);
+for i = 1:nnodes
+    plot(t,Node_H(i,t));hold on;
+end
+title('NodeH-t'); xlabel('t'); ylabel('H(m)');
+
+figure(2);
+subplot(2,1,1);
+for i = 1:nnodes
+    plot(t,Node_Ts{i}(t));hold on;
+end
+title('NodeTs-t'); xlabel('t'); ylabel('Ts(C)');
+
+subplot(2,1,2);
+for i = 1:nnodes
+    plot(t,Node_Tr{i}(t));hold on;
+end
+title('NodeTr-t'); xlabel('t'); ylabel('Tr(C)');
 
