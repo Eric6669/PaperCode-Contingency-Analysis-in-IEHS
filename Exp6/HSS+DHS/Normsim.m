@@ -534,6 +534,7 @@ for t = 1:N
         Jfh8_Tnr = [zeros(nloads+2*nsources-1,nnodes); JfhTnr8_Tnr; zeros(1,nnodes)];
         Jfh8_Hn = [zeros(2*nloads+2*nsources-1,nnodes); JfhHn8_Hn];
 
+        %% X = -J\d
         d_thermal = [fh1;fh2;fh3;fh4;fh5;fh6;fh7;fh8];
         J_thermal = [zeros(2*N_piece,3*nnodes-nconnects) Jfh1Ts Jfh1Tr zeros(2*N_piece,nnodes-nconnects) Jfh1M zeros(2*N_piece,nnodes+npipes);
                     zeros(2*npipes,nnodes-nconnects) Jfh2Tns Jfh2Tnr Jfh2Ts Jfh2Tr zeros(2*npipes,2*npipes+2*nnodes-nconnects);
