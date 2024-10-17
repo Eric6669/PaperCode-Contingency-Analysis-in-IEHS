@@ -147,7 +147,7 @@ for t = 1:N
                         Pipe_Jfhr1M{k}(i) = tau/(rho*s(k)*h)*Pipe_Tr{k}(i+1,t+1) - tau/(rho*s(k)*h)*Pipe_Tr{k}(i,t+1);
                     case 2
                         % CIS
-                        Pipe_Jfhs1M{k}(i) = tau/(rho*s(k)*h)*Pipe_Tr{k}(i+1,t+1) - tau/(rho*s(k)*h)*Pipe_Ts{k}(i,t) - tau/(rho*s(k)*h)*Pipe_Ts{k}(i,t+1) + tau/(rho*s(k)*h)*Pipe_Ts{k}(i+1,t);
+                        Pipe_Jfhs1M{k}(i) = tau/(rho*s(k)*h)*Pipe_Ts{k}(i+1,t+1) - tau/(rho*s(k)*h)*Pipe_Ts{k}(i,t) - tau/(rho*s(k)*h)*Pipe_Ts{k}(i,t+1) + tau/(rho*s(k)*h)*Pipe_Ts{k}(i+1,t);
                         Pipe_Jfhr1M{k}(i) = tau/(rho*s(k)*h)*Pipe_Tr{k}(i+1,t+1) - tau/(rho*s(k)*h)*Pipe_Tr{k}(i,t) - tau/(rho*s(k)*h)*Pipe_Tr{k}(i,t+1) + tau/(rho*s(k)*h)*Pipe_Tr{k}(i+1,t);
                     case 3
                         % MOC
@@ -366,7 +366,7 @@ for t = 1:N
         for k = 1:nnodes
             % supply
             if node(k,3) == 2
-                Jfhs3Mn(k,k) = -Node_Tr{k}(t+1);
+                Jfhs3Mn(k,k) = -Node_Ts{k}(t+1);
             end
             % return
             if node(k,3) == 0
@@ -399,10 +399,10 @@ for t = 1:N
                 pipe2noder = find(Ah(k,:)==-1);
                 node2piper = find(Ah(k,:)==1);
                 for i = 1:length(pipe2noder)
-                    Node_Jfhr3M(k,pipe2noder(i)) = Pipe_Ts{pipe2noder(i)}(end,t+1);
+                    Node_Jfhr3M(k,pipe2noder(i)) = Pipe_Tr{pipe2noder(i)}(end,t+1);
                 end
                 for i = 1:length(node2piper)
-                    Node_Jfhr3M(k,node2piper(i)) = - Node_Ts{k}(t+1);
+                    Node_Jfhr3M(k,node2piper(i)) = - Node_Tr{k}(t+1);
                 end
             end
         end
@@ -448,7 +448,7 @@ for t = 1:N
         % Jfh4Mn
         Jfh4Mn = zeros(nnodes,nnodes);
         for k = 1:nnodes
-            Jfh4Mn(k,k) = -1;
+            Jfh4Mn(k,k) = C*(Node_Ts{k}(t+1)-Node_Tr{k}(t+1))/Pbase;
         end
         Jfh4Mn(ids_connect,:) = []; Jfh4Mn(:,ids_connect) = [];
 
