@@ -20,8 +20,8 @@ for t = 1:N
     hydraulic_err = 1;
     while thermal_err>1e-3
         %% Numerical methods parameters
-        v = Pipe_M(:,t+1)'./s./rho;
-        r = C*Pipe_M(:,t+1)'.*lamda;
+        v = Pipe_M(:,t+1)./s./rho;
+        r = C*Pipe_M(:,t+1).*lamda;
         Kf = 0.01*ones(npipes,1);
 
         switch scheme
@@ -513,19 +513,19 @@ for t = 1:N
         Jfh7H = eye(npipes,npipes);
 
         %% fh8
-        dfhphin8 = Node_Phi(:,t+1) - Set_Phind;
+        dfhphin8 = Node_Phi(:,t+1) - Set_Phind(ceil((tau*t)/(6*60))+1,1:nnodes)';
         dfhTns8 = zeros(length(ids_source),1);
         dfhTnr8 = zeros(length(ids_load),1);
         dfhHn8 = zeros(length(ids_balance_source),1);
 
         for i = 1:length(ids_source)
-            dfhTns8(i) = Node_Ts{ids_source(i)}(t+1) - Set_Tsnd(i); 
+            dfhTns8(i) = Node_Ts{ids_source(i)}(t+1) - Set_Tsnd(ceil((tau*t)/(6*60))+1,i); 
         end
         for i = 1:length(ids_load)
-            dfhTnr8(i) = Node_Tr{ids_load(i)}(t+1) - Set_Trnd(i); 
+            dfhTnr8(i) = Node_Tr{ids_load(i)}(t+1) - Set_Trnd(ceil((tau*t)/(6*60))+1,i); 
         end
         for i = 1:length(ids_balance_source)
-            dfhHn8(i) = Node_H(ids_balance_source(i),t+1) - Set_Hnd(i);
+            dfhHn8(i) = Node_H(ids_balance_source(i),t+1) - Set_Hnd(ceil((tau*t)/(6*60))+1,i);
         end
 
         fh8 = [dfhphin8([ids_unbalance_source,ids_load]); dfhTns8; dfhTnr8; dfhHn8];
