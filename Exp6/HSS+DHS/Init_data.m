@@ -22,8 +22,8 @@ Pipe_Tr = cell(npipes,1);
 Node_Ts = cell(nnodes,1);
 Node_Tr = cell(nnodes,1);
 for k = 1:npipes
-    Pipe_Ts{k} = 80*ones(M(k)+1,N+1);
-    Pipe_Tr{k} = 40*ones(M(k)+1,N+1);
+    Pipe_Ts{k} = 80*ones(M(k)+2,N+1);
+    Pipe_Tr{k} = 40*ones(M(k)+2,N+1);
 end
 for k = 1:nnodes
     Node_Ts{k} = 80*ones(N+1,1);
