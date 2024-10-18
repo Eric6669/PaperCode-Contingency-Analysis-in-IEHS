@@ -6,8 +6,8 @@
 %  * @LastEditors: Ke Wang
 %  * @LastEditTime: 2024-10-11 15:12:06
 %  */
-tau = 50;
-tsim = 3600; % total simulation time 12h
+tau = 0.5;
+tsim = 3600*6; % total simulation time 6h
 N = tsim/tau; % 1<=t<=N  N=120
 h = 500; % dx = 250m
 M = round(len./h); % 1<=x<=M
