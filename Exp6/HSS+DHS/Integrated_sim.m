@@ -22,7 +22,7 @@ for t = 1:N
         %% Numerical methods parameters
         v = Pipe_M(:,t+1)./s./rho;
         r = C*Pipe_M(:,t+1).*lamda;
-        Kf = 0.01*ones(npipes,1);
+        Kf = 0.005*ones(npipes,1);
 
         switch scheme
             case 1
@@ -36,21 +36,11 @@ for t = 1:N
                 CIS_miu3 = (2*r.*h - 2*r.*v.*tau - v.*h.*tau)./(2*r.*h + 2*r.*v.*tau + v.*h.*tau);
             case 3
                 % MOC
-                MOC_miu = (2*r-h)./(2*r+h);
+                MOC_miu = (2*C*Pipe_M(:,t).*lamda-h)./(2*C*Pipe_M(:,t).*lamda+h);
             case 4
                 % MCS
                 MCS_miu1 = Pipe_M(:,t)./rho./s;
                 MCS_miu2 = 1./(C.*rho.*s.*lamda);
-                Pipe_Ts_pred = cell(npipes,1);
-                Pipe_Tr_pred = cell(npipes,1);
-                Pipe_Ts_corr = cell(npipes,1);
-                Pipe_Tr_corr = cell(npipes,1);
-                for k = 1:npipes
-                    Pipe_Ts_pred{k} = zeros(M(k)+1,N+1);
-                    Pipe_Tr_pred{k} = zeros(M(k)+1,N+1);
-                    Pipe_Ts_corr{k} = zeros(M(k)+1,N+1);
-                    Pipe_Tr_corr{k} = zeros(M(k)+1,N+1);
-                end
         end
 
         %% fh
@@ -83,6 +73,8 @@ for t = 1:N
                     end
                 case 4
                     % MCS
+                    Pipe_Ts{k} = [Pipe_Ts{k}; 80*ones(1,N+1)];
+                    Pipe_Tr{k} = [Pipe_Tr{k}; 40*ones(1,N+1)];
                     % predict
                     for i = 1:M(k)+1
                         Pipe_Ts_pred{k}(i,t+1) = Pipe_Ts{k}(i,t)- MCS_miu1(k)*tau/h*(Pipe_Ts{k}(i+1,t)-Pipe_Ts{k}(i,t)) - tau*MCS_miu2(k)*Pipe_Ts{k}(i,t);
@@ -97,6 +89,8 @@ for t = 1:N
                         dfhs1{k}(i) = Pipe_Ts{k}(i+1,t+1) - 0.5*(Pipe_Ts{k}(i+1,t) + Pipe_Ts_corr{k}(i+1,t+1));     
                         dfhr1{k}(i) = Pipe_Tr{k}(i+1,t+1) - 0.5*(Pipe_Tr{k}(i+1,t) + Pipe_Tr_corr{k}(i+1,t+1));              
                     end
+                    Pipe_Ts{k} = Pipe_Ts{k}(1:end-1,:);
+                    Pipe_Tr{k} = Pipe_Tr{k}(1:end-1,:);
             end  
         end
         fhs1 = vertcat(dfhs1{:});
@@ -609,7 +603,7 @@ for t = 1:N
 end
 
 %% Fig
-t = 1:N+1;
+t = 2:N+1;
 figure(1);
 subplot(2,1,1);
 for i = 1:nnodes
