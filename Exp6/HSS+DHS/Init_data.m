@@ -22,8 +22,8 @@ Pipe_Tr = cell(npipes,1);
 Node_Ts = cell(nnodes,1);
 Node_Tr = cell(nnodes,1);
 for k = 1:npipes
-    Pipe_Ts{k} = 80*ones(M(k)+2,N+1);
-    Pipe_Tr{k} = 40*ones(M(k)+2,N+1);
+    Pipe_Ts{k} = 80*ones(M(k)+1,N+1);
+    Pipe_Tr{k} = 40*ones(M(k)+1,N+1);
 end
 for k = 1:nnodes
     Node_Ts{k} = 80*ones(N+1,1);
@@ -37,6 +37,17 @@ Node_M(ids_connect,:) = 0;
 Node_H = 100*ones(nnodes,N+1);
 Node_Phi = 20*ones(nnodes,N+1);
 Node_Phi(ids_connect,:) = 0;
+
+Pipe_Ts_pred = cell(npipes,1);
+Pipe_Tr_pred = cell(npipes,1);
+Pipe_Ts_corr = cell(npipes,1);
+Pipe_Tr_corr = cell(npipes,1);
+for k = 1:npipes
+    Pipe_Ts_pred{k} = zeros(M(k)+1,N+1);
+    Pipe_Tr_pred{k} = zeros(M(k)+1,N+1);
+    Pipe_Ts_corr{k} = zeros(M(k)+1,N+1);
+    Pipe_Tr_corr{k} = zeros(M(k)+1,N+1);
+end
 
 Set_Phind = readtable('MySet.xlsx','Sheet','Set_Phind');
 Set_Tsnd = readtable('MySet.xlsx','Sheet','Set_Tsnd');
