@@ -627,6 +627,23 @@ for t = 1:N
         Jfh8_Tnr = [zeros(nloads+2*nsources-1,nnodes); JfhTnr8_Tnr; zeros(1,nnodes)];
         Jfh8_Hn = [zeros(2*nloads+2*nsources-1,nnodes); JfhHn8_Hn];
 
+        %% X = -J\d
+        d_thermal = [fh1;fh2;fh3;fh4;fh5;fh6;fh7;fh8];
+        J_thermal = [zeros(2*N_piece,3*nnodes-nconnects) Jfh1Ts Jfh1Tr zeros(2*N_piece,nnodes-nconnects) Jfh1M zeros(2*N_piece,nnodes+npipes+N_piece);
+                    zeros(2*npipes,nnodes-nconnects) Jfh2Tns Jfh2Tnr Jfh2Ts Jfh2Tr zeros(2*npipes,2*nnodes-nconnects+2*N_piece+2*npipes);
+                    zeros(nnodes+nconnects) Jfh3Tns Jfh3Tnr Jfh3Ts Jfh3Tr Jfh3Mn Jfh3M zeros(nnodes+nconnects,nnodes+npipes+N_piece);
+                    Jfh4phin Jfh4Tns Jfh4Tnr zeros(nnodes-nconnects,2*N_piece+2*npipes) Jfh4Mn zeros(nnodes-nconnects,2*N_piece+2*npipes+nnodes);
+                    zeros(2*N_piece,4*nnodes-2*nconnects+2*N_piece+2*npipes) Jfh5M zeros(2*N_piece,nnodes) Jfh5H;
+                    zeros(2*npipes,4*nnodes-2*nconnects+3*N_piece+3*npipes) Jfh6Hn Jfh6H;
+                    zeros(nnodes,3*nnodes-nconnects+2*N_piece+2*npipes) Jfh7Mn Jfh7M zeros(nnodes,nnodes+N_piece+npipes);
+                    Jfh8_phin Jfh8_Tns Jfh8_Tnr zeros(2*nnodes-2*nconnects,nnodes-nconnects+3*N_piece+3*npipes) Jfh8Hn zeros(2*nnodes-2*nconnects, N_piece+npipes)];
+        dX_thermal = -sparse(J_thermal)\d_thermal;
+        thermal_err = max(abs(d_thermal));
+
+
+        
+
+
     end
 
 
