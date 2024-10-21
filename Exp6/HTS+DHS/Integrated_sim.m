@@ -184,19 +184,19 @@ for t = 1:N
                 pipe2nodes = find(Ah(k,:)==1);
                 node2pipes = find(Ah(k,:)==-1);
                 for i = 1:length(pipe2nodes)
-                    dfh3s{k} = dfh3s{k} + Pipe_M(pipe2nodes(i),t+1)*Pipe_Ts{pipe2nodes(i)}(end,t+1);
+                    dfh3s{k} = dfh3s{k} + Pipe_M{pipe2nodes(i)}(end,t+1)*Pipe_Ts{pipe2nodes(i)}(end,t+1);
                 end
                 for i = 1:length(node2pipes)
-                    dfh3s{k} = dfh3s{k} - Pipe_M(node2pipes(i),t+1)*Node_Ts{k}(t+1);
+                    dfh3s{k} = dfh3s{k} - Pipe_M{node2pipes(i)}(1,t+1)*Node_Ts{k}(t+1);
                 end
             elseif node(k,3) == 2
                 pipe2nodes = find(Ah(k,:)==1);
                 node2pipes = find(Ah(k,:)==-1);
                 for i = 1:length(pipe2nodes)
-                    dfh3s{k} = dfh3s{k} + Pipe_M(pipe2nodes(i),t+1)*Pipe_Ts{pipe2nodes(i)}(end,t+1);
+                    dfh3s{k} = dfh3s{k} + Pipe_M{pipe2nodes(i)}(end,t+1)*Pipe_Ts{pipe2nodes(i)}(end,t+1);
                 end
                 for i = 1:length(node2pipes)
-                    dfh3s{k} = dfh3s{k} - Pipe_M(node2pipes(i),t+1)*Node_Ts{k}(t+1);
+                    dfh3s{k} = dfh3s{k} - Pipe_M{node2pipes(i)}(1,t+1)*Node_Ts{k}(t+1);
                 end
                 dfh3s{k} = dfh3s{k} - Node_M(k,t+1)*Node_Ts{k}(t+1);
             end
@@ -205,19 +205,19 @@ for t = 1:N
                 pipe2noder = find(Ah(k,:)==-1);
                 node2piper = find(Ah(k,:)==1);
                 for i = 1:length(pipe2noder)
-                    dfh3r{k} = dfh3r{k} + Pipe_M(pipe2noder(i),t+1)*Pipe_Tr{pipe2noder(i)}(end,t+1);
+                    dfh3r{k} = dfh3r{k} + Pipe_M{pipe2noder(i)}(end,t+1)*Pipe_Tr{pipe2noder(i)}(end,t+1);
                 end
                 for i = 1:length(node2piper)
-                    dfh3r{k} = dfh3r{k} - Pipe_M(node2piper(i),t+1)*Node_Tr{k}(t+1);
+                    dfh3r{k} = dfh3r{k} - Pipe_M{node2piper(i)}(1,t+1)*Node_Tr{k}(t+1);
                 end
             elseif node(k,3) == 0
                 pipe2noder = find(Ah(k,:)==-1);
                 node2piper = find(Ah(k,:)==1);
                 for i = 1:length(pipe2noder)
-                    dfh3r{k} = dfh3r{k} + Pipe_M(pipe2noder(i),t+1)*Pipe_Tr{pipe2noder(i)}(end,t+1);
+                    dfh3r{k} = dfh3r{k} + Pipe_M{pipe2noder(i)}(end,t+1)*Pipe_Tr{pipe2noder(i)}(end,t+1);
                 end
                 for i = 1:length(node2piper)
-                    dfh3r{k} = dfh3r{k} - Pipe_M(node2piper(i),t+1)*Node_Tr{k}(t+1);
+                    dfh3r{k} = dfh3r{k} - Pipe_M{node2piper(i)}(1,t+1)*Node_Tr{k}(t+1);
                 end
                 % take care
                 dfh3r{k} = dfh3r{k} + Node_M(k,t+1)*Node_Tr{k}(t+1);
@@ -243,12 +243,12 @@ for t = 1:N
             elseif node(k,3) == 1
                 node2pipes = find(Ah(k,:)==-1);
                 for i = 1:length(node2pipes)
-                    Node_Jfhs3Tns{k} = Node_Jfhs3Tns{k} - Pipe_M(node2pipes(i),t+1);
+                    Node_Jfhs3Tns{k} = Node_Jfhs3Tns{k} - Pipe_M{node2pipes(i)}(1,t+1);
                 end
             elseif node(k,3) == 2
                 node2pipes = find(Ah(k,:)==-1);
                 for i = 1:length(node2pipes)
-                    Node_Jfhs3Tns{k} = Node_Jfhs3Tns{k} - Pipe_M(node2pipes(i),t+1);
+                    Node_Jfhs3Tns{k} = Node_Jfhs3Tns{k} - Pipe_M{node2pipes(i)}(1,t+1);
                 end
                 Node_Jfhs3Tns{k} = Node_Jfhs3Tns{k} - Node_M(k,t+1);
             end
@@ -261,12 +261,12 @@ for t = 1:N
             if node(k,3) == 1
                 node2piper = find(Ah(k,:)==1);
                 for i = 1:length(node2piper)
-                    Node_Jfhr3Tnr{k} = Node_Jfhr3Tnr{k} - Pipe_M(node2piper(i),t+1);
+                    Node_Jfhr3Tnr{k} = Node_Jfhr3Tnr{k} - Pipe_M{node2piper(i)}(1,t+1);
                 end
             elseif node(k,3) == 0
                 node2piper = find(Ah(k,:)==1);
                 for i = 1:length(node2piper)
-                    Node_Jfhr3Tnr{k} = Node_Jfhr3Tnr{k} - Pipe_M(node2piper(i),t+1);
+                    Node_Jfhr3Tnr{k} = Node_Jfhr3Tnr{k} - Pipe_M{node2piper(i)}(1,t+1);
                 end
                 % take care
                 Node_Jfhr3Tnr{k} = Node_Jfhr3Tnr{k} + Node_M(k,t+1);
@@ -292,7 +292,7 @@ for t = 1:N
             if ismember(node(k,3), [1, 2])
                 pipe2nodes = find(Ah(k,:)==1);
                 for i = 1:length(pipe2nodes)
-                    Pipe_Jfhs3Ts{pipe2nodes(i)}(1,end) = Pipe_M(pipe2nodes(i),t+1);
+                    Pipe_Jfhs3Ts{pipe2nodes(i)}(1,end) = Pipe_M{pipe2nodes(i)}(end,t+1);
                 end
                 Node_Jfhs3Ts{k} = horzcat(Pipe_Jfhs3Ts{:});
             elseif node(k,3) == 0
@@ -307,7 +307,7 @@ for t = 1:N
             if ismember(node(k,3), [0, 1])
                 pipe2noder = find(Ah(k,:)==-1);
                 for i = 1:length(pipe2noder)
-                    Pipe_Jfhr3Tr{pipe2noder(i)}(1,end) = Pipe_M(pipe2noder(i),t+1);
+                    Pipe_Jfhr3Tr{pipe2noder(i)}(1,end) = Pipe_M{pipe2noder(i)}(end,t+1);
                 end
                 Node_Jfhr3Tr{k} = horzcat(Pipe_Jfhr3Tr{:});
             elseif node(k,3) == 2
@@ -348,44 +348,108 @@ for t = 1:N
 
 
         % Jfh3M
-        Node_Jfhs3M = zeros(nnodes,npipes); Node_Jfhr3M = zeros(nnodes,npipes);
+        Pipe_Jfhs3M = cell(npipes,1); Pipe_Jfhr3M = cell(npipes,1);
+        Node_Jfhs3M = zeros(nnodes,N_piece+npipes); Node_Jfhr3M = zeros(nnodes,N_piece+npipes);
+        for k = 1:npipes
+            Pipe_Jfhs3M{k} = zeros(1,M(k)+1);
+            Pipe_Jfhr3M{k} = zeros(1,M(k)+1);
+        end
         for k = 1:nnodes
             if ismember(node(k,3),[1,2])   
                 pipe2nodes = find(Ah(k,:)==1);
                 node2pipes = find(Ah(k,:)==-1);
                 for i = 1:length(pipe2nodes)
-                    Node_Jfhs3M(k,pipe2nodes(i)) = Pipe_Ts{pipe2nodes(i)}(end,t+1);
+                    Pipe_Jfhs3M{pipe2nodes(i)}(1,end) =  Pipe_Ts{pipe2nodes(i)}(end,t+1);
                 end
                 for i = 1:length(node2pipes)
-                    Node_Jfhs3M(k,node2pipes(i)) = - Node_Ts{k}(t+1);
+                    Pipe_Jfhs3M{node2pipes(i)}(1,1) = - Node_Ts{k}(t+1);
                 end
+                Node_Jfhs3M(k,:) = horzcat(Pipe_Jfhs3M{:});
             end
         end
         Node_Jfhs3M(ids_source,:) = [];
+
 
         for k = 1:nnodes
             if node(k,3) == 1
                 pipe2noder = find(Ah(k,:)==-1);
                 node2piper = find(Ah(k,:)==1);
                 for i = 1:length(pipe2noder)
-                    Node_Jfhr3M(k,pipe2noder(i)) = Pipe_Tr{pipe2noder(i)}(end,t+1);
+                    Pipe_Jfhr3M{pipe2noder(i)}(1,end) =  Pipe_Tr{pipe2noder(i)}(end,t+1);
                 end
                 for i = 1:length(node2piper)
-                    Node_Jfhr3M(k,node2piper(i)) = - Node_Tr{k}(t+1);
+                    Pipe_Jfhr3M{node2piper(i)}(1,1) = - Node_Tr{k}(t+1);
                 end
-            elseif node(k,3) == 0
+                Node_Jfhr3M(k,:) = horzcat(Pipe_Jfhr3M{:});
+            elseif node(k,3) == 0 
                 pipe2noder = find(Ah(k,:)==-1);
                 node2piper = find(Ah(k,:)==1);
                 for i = 1:length(pipe2noder)
-                    Node_Jfhr3M(k,pipe2noder(i)) = Pipe_Tr{pipe2noder(i)}(end,t+1);
+                    Pipe_Jfhr3M{pipe2noder(i)}(1,end) =  Pipe_Tr{pipe2noder(i)}(end,t+1);
                 end
                 for i = 1:length(node2piper)
-                    Node_Jfhr3M(k,node2piper(i)) = Node_Tr{k}(t+1);
+                    Pipe_Jfhr3M{node2piper(i)}(1,1) = Node_Tr{k}(t+1);
                 end
+                Node_Jfhr3M(k,:) = horzcat(Pipe_Jfhr3M{:});
             end
         end
         Node_Jfhr3M(ids_load,:) = [];
         Jfh3M = [Node_Jfhs3M; Node_Jfhr3M];
+
+        %% fh4
+        dfh4 = zeros(nnodes,1);
+        for k = 1:nnodes
+            dfh4(k) = C*Node_M(k,t+1)*(Node_Ts{k}(t+1)-Node_Tr{k}(t+1))/Pbase-Node_Phi(k,t+1);
+        end
+        dfh4(ids_connect,:) = [];
+        fh4 = dfh4;
+
+        % Jfh4phin
+        Node_Jfh4phin = cell(nnodes,1);
+        for k = 1:nnodes
+            Node_Jfh4phin{k} = -1;
+        end
+        Jfh4phin = blkdiag(Node_Jfh4phin{:});
+        Jfh4phin(ids_connect,:) = []; Jfh4phin(:,ids_connect) = [];
+
+        % Jfh4Tns Jfh4Tnr
+        Node_Jfh4Tns = cell(nnodes,1); Node_Jfh4Tnr = cell(nnodes,1);
+        for k = 1:nnodes
+            if node(k,3) == 0
+                Node_Jfh4Tns{k} = C*Node_M(k,t+1)/Pbase;
+                Node_Jfh4Tnr{k} = -C*Node_M(k,t+1)/Pbase;
+            elseif node(k,3) == 1
+                Node_Jfh4Tns{k} = 0;    
+                Node_Jfh4Tnr{k} = 0;
+            elseif node(k,3) == 2
+                Node_Jfh4Tns{k} = C*Node_M(k,t+1)/Pbase;
+                Node_Jfh4Tnr{k} = -C*Node_M(k,t+1)/Pbase;
+            end
+        end
+        Jfh4Tns = blkdiag(Node_Jfh4Tns{:});
+        Jfh4Tnr = blkdiag(Node_Jfh4Tnr{:});
+        Jfh4Tns(ids_connect,:) = [];
+        Jfh4Tnr(ids_connect,:) = [];
+
+        % Jfh4Mn
+        Jfh4Mn = zeros(nnodes,nnodes);
+        for k = 1:nnodes
+            Jfh4Mn(k,k) = C*(Node_Ts{k}(t+1)-Node_Tr{k}(t+1))/Pbase;
+        end
+        Jfh4Mn(ids_connect,:) = []; Jfh4Mn(:,ids_connect) = [];
+
+        %% fh5
+        dfh51 = cell(npipes,1); dfh52 = cell(npipes,1);
+        for k = 1:npipes
+            dfh51{k} = zeros(M(k),1);
+            dfh52{k} = zeros(M(k),1);
+        end
+        for k = 1:npipes
+            
+
+
+        %% fh6
+
 
 
 
