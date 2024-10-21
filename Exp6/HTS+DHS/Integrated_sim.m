@@ -9,7 +9,7 @@
 clear;clc;close all;
 DHSdata;Init_data;
 fprintf(' ======================================== \n');
-fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n');
+fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n 4. First-order upwind scheme\n');
 scheme = input('Selected Scheme:\n');
 fprintf(' ======================================== \n');
 
@@ -17,7 +17,7 @@ for t = 1:N
     %% HSS + DHS
     thermal_err = 1;
     while thermal_err > 1e-3
-        
+        Kf = 0.005*ones(npipes,1);
         %% fh
         %% fh1
         dfhs1 = cell(npipes,1);
@@ -450,7 +450,7 @@ for t = 1:N
                     % EIS
                     for i = 1:M(k)
                         dfh51{k}(i) = (Pipe_H{k}(i+1,t+1)-Pipe_H{k}(i+1,t))/tau + (Pipe_M{k}(i+1,t+1)-Pipe_M{k}(i,t+1))/h*a*a/rho/g/s(k);
-                        dfh52{k}(i) = (Pipe_H{k}(i+1,t+1)-Pipe_Hs{k}(i,t+1))*g/h + (Pipe_M{k}(i+1,t+1)-Pipe_M{k}(i+1,t))/rho/s(k)/tau + Pipe_M{k}(i+1,t+1)*Pipe_M{k}(i+1,t+1)*Kf(k)/2/D(k)/rho/rho/s(k)/s(k);
+                        dfh52{k}(i) = (Pipe_H{k}(i+1,t+1)-Pipe_H{k}(i,t+1))*g/h + (Pipe_M{k}(i+1,t+1)-Pipe_M{k}(i+1,t))/rho/s(k)/tau + Pipe_M{k}(i+1,t+1)*Pipe_M{k}(i+1,t+1)*Kf(k)/2/D(k)/rho/rho/s(k)/s(k);
                     end
                 case 2
                     % CIS
@@ -463,8 +463,8 @@ for t = 1:N
                     MOC_beta1 = a./rho./g./s;
                     MOC_beta2 = Kf.*h./(2*rho^2*g.*s.*s.*D);
                     for i = 1:M(k)
-                        dfh51{k}(i) = Pipe_H{k}(i+1,t+1) - Pipe_H{k}(i,t) + beta1(k)*(Pipe_M{k}(i+1,t+1) - Pipe_M{k}(i,t)) + beta2(k)/4*(Pipe_M{k}(i+1,t+1)+Pipe_M{k}(i,t))^2;
-                        dfh52{k}(i) = Pipe_H{k}(i+1,t) - Pipe_H{k}(i,t+1) + beta1(k)*(Pipe_M{k}(i,t+1) - Pipe_M{k}(i+1,t)) + beta2(k)/4*(Pipe_M{k}(i,t+1)+Pipe_M{k}(i+1,t))^2;
+                        dfh51{k}(i) = Pipe_H{k}(i+1,t+1) - Pipe_H{k}(i,t) + MOC_beta1(k)*(Pipe_M{k}(i+1,t+1) - Pipe_M{k}(i,t)) + MOC_beta2(k)/4*(Pipe_M{k}(i+1,t+1)+Pipe_M{k}(i,t))^2;
+                        dfh52{k}(i) = Pipe_H{k}(i+1,t) - Pipe_H{k}(i,t+1) + MOC_beta1(k)*(Pipe_M{k}(i,t+1) - Pipe_M{k}(i+1,t)) + MOC_beta2(k)/4*(Pipe_M{k}(i,t+1)+Pipe_M{k}(i+1,t))^2;
                     end
                 case 4
                     % FUS
@@ -474,6 +474,7 @@ for t = 1:N
                     end
             end 
         end 
+        fh5 = [vertcat(dfh51{:});vertcat(dfh52{:})];
 
         % Jfh51M Jfh52M Jfh51H Jfh51H
         Pipe_Jfh51M = cell(npipes,1); Pipe_Jfh51H = cell(npipes,1);
@@ -538,11 +539,11 @@ for t = 1:N
             dfh61{k} = Pipe_H{k}(1,t+1) - Node_H(node2pipe,t+1); % o-------
             dfh62{k} = Pipe_H{k}(end,t+1) - Node_H(pipe2node,t+1); % -------o
         end       
-        fh6 = [vertcat(dfh61{:});vertcat(dfh62{:})]
+        fh6 = [vertcat(dfh61{:});vertcat(dfh62{:})];
 
         % Jfh6Hn Jfh6H
         Jfh61Hn = zeros(npipes,nnodes); Jfh62Hn = zeros(npipes,nnodes);
-        Pipe_Jhf61H = cell(npipes,1); Pipe_Jfh62H = cell(npipes,1);
+        Pipe_Jfh61H = cell(npipes,1); Pipe_Jfh62H = cell(npipes,1);
         for k = 1:npipes
             Pipe_Jfh61H{k} = zeros(1,M(k)+1);
             Pipe_Jfh62H{k} = zeros(1,M(k)+1);
@@ -592,7 +593,7 @@ for t = 1:N
             Jfh7Mn(k,k) = -1;
         end 
         Jfh7M = horzcat(Pipe_Jfh7M{:});
-        Jfh7Mn(:,ids_connected) = [];
+        Jfh7Mn(:,ids_connect) = [];
 
         %% fh8
         dfhphin8 = Node_Phi(:,t+1) - Set_Phind(ceil((tau*t)/(6*60))+1,1:nnodes)';
@@ -631,17 +632,50 @@ for t = 1:N
         d_thermal = [fh1;fh2;fh3;fh4;fh5;fh6;fh7;fh8];
         J_thermal = [zeros(2*N_piece,3*nnodes-nconnects) Jfh1Ts Jfh1Tr zeros(2*N_piece,nnodes-nconnects) Jfh1M zeros(2*N_piece,nnodes+npipes+N_piece);
                     zeros(2*npipes,nnodes-nconnects) Jfh2Tns Jfh2Tnr Jfh2Ts Jfh2Tr zeros(2*npipes,2*nnodes-nconnects+2*N_piece+2*npipes);
-                    zeros(nnodes+nconnects) Jfh3Tns Jfh3Tnr Jfh3Ts Jfh3Tr Jfh3Mn Jfh3M zeros(nnodes+nconnects,nnodes+npipes+N_piece);
+                    zeros(nnodes+nconnects,nnodes-nconnects) Jfh3Tns Jfh3Tnr Jfh3Ts Jfh3Tr Jfh3Mn Jfh3M zeros(nnodes+nconnects,nnodes+npipes+N_piece);
                     Jfh4phin Jfh4Tns Jfh4Tnr zeros(nnodes-nconnects,2*N_piece+2*npipes) Jfh4Mn zeros(nnodes-nconnects,2*N_piece+2*npipes+nnodes);
                     zeros(2*N_piece,4*nnodes-2*nconnects+2*N_piece+2*npipes) Jfh5M zeros(2*N_piece,nnodes) Jfh5H;
                     zeros(2*npipes,4*nnodes-2*nconnects+3*N_piece+3*npipes) Jfh6Hn Jfh6H;
                     zeros(nnodes,3*nnodes-nconnects+2*N_piece+2*npipes) Jfh7Mn Jfh7M zeros(nnodes,nnodes+N_piece+npipes);
-                    Jfh8_phin Jfh8_Tns Jfh8_Tnr zeros(2*nnodes-2*nconnects,nnodes-nconnects+3*N_piece+3*npipes) Jfh8Hn zeros(2*nnodes-2*nconnects, N_piece+npipes)];
+                    Jfh8_phin Jfh8_Tns Jfh8_Tnr zeros(2*nnodes-2*nconnects,nnodes-nconnects+3*N_piece+3*npipes) Jfh8_Hn zeros(2*nnodes-2*nconnects, N_piece+npipes)];
         dX_thermal = -sparse(J_thermal)\d_thermal;
         thermal_err = max(abs(d_thermal));
-
-
         
+        delta_Node_Phi = dX_thermal(1:nsources+nloads);
+        delta_Node_Ts = dX_thermal(nsources+nloads+1:nnodes+nsources+nloads);
+        delta_Node_Tr = dX_thermal(nnodes+nsources+nloads+1:2*nnodes+nsources+nloads);
+        delta_Pipe_Ts = dX_thermal(2*nnodes+nsources+nloads+1:2*nnodes+nsources+nloads+N_piece+npipes);
+        delta_Pipe_Tr = dX_thermal(2*nnodes+nsources+nloads+N_piece+npipes+1:2*nnodes+nsources+nloads+2*N_piece+2*npipes);
+        delta_Node_M = dX_thermal(2*nnodes+nsources+nloads+2*N_piece+2*npipes+1:3*nnodes+nsources+nloads+2*N_piece+2*npipes-nconnects);
+        delta_Pipe_M = dX_thermal(3*nnodes+nsources+nloads+2*N_piece+2*npipes-nconnects+1:3*nnodes+nsources+nloads+3*N_piece+3*npipes-nconnects);
+        delta_Node_H = dX_thermal(3*nnodes+nsources+nloads+3*N_piece+3*npipes-nconnects+1:4*nnodes+nsources+nloads+3*N_piece+3*npipes-nconnects);
+        delta_Pipe_H = dX_thermal(4*nnodes+nsources+nloads+3*N_piece+3*npipes-nconnects+1:4*nnodes+nsources+nloads+4*N_piece+4*npipes-nconnects);
+
+        % ids_source differ in cases
+        Node_Phi(1,t+1) = Node_Phi(1,t+1) + delta_Node_Phi(1);
+        Node_Phi(ids_load,t+1) = Node_Phi(ids_load,t+1) + delta_Node_Phi(setdiff(1:length(delta_Node_Phi),1));
+
+        Node_M(1,t+1) = Node_M(1,t+1) + delta_Node_M(1);
+        Node_M(ids_load,t+1) = Node_M(ids_load,t+1) + delta_Node_M(setdiff(1:length(delta_Node_M),1));
+
+        for k = 1:nnodes
+            Node_Ts{k}(t+1) = Node_Ts{k}(t+1) + delta_Node_Ts(k);
+            Node_Tr{k}(t+1) = Node_Tr{k}(t+1) + delta_Node_Tr(k);
+            Node_H(k,t+1) = Node_H(k,t+1) + delta_Node_H(k);
+        end
+        for k = 1:npipes
+            for i = 1:(M(k)+1)
+                delta_id = 0;
+                for i1 = 1:(k-1)
+                    delta_id = delta_id + (M(i1)+1);
+                end
+                delta_id = delta_id + i;
+                Pipe_Ts{k}(i,t+1) = Pipe_Ts{k}(i,t+1) + delta_Pipe_Ts(delta_id);
+                Pipe_Tr{k}(i,t+1) = Pipe_Tr{k}(i,t+1) + delta_Pipe_Tr(delta_id);
+                Pipe_M{k}(i,t+1) = Pipe_M{k}(i,t+1) + delta_Pipe_M(delta_id);
+                Pipe_H{k}(i,t+1) = Pipe_H{k}(i,t+1) + delta_Pipe_H(delta_id);
+            end
+        end
 
 
     end
