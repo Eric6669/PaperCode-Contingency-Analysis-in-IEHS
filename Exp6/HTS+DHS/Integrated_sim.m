@@ -541,14 +541,62 @@ for t = 1:N
         fh6 = [vertcat(dfh61{:});vertcat(dfh62{:})]
 
         % Jfh6Hn Jfh6H
-
-
-
-
-
+        Jfh61Hn = zeros(npipes,nnodes); Jfh62Hn = zeros(npipes,nnodes);
+        Pipe_Jhf61H = cell(npipes,1); Pipe_Jfh62H = cell(npipes,1);
+        for k = 1:npipes
+            Pipe_Jfh61H{k} = zeros(1,M(k)+1);
+            Pipe_Jfh62H{k} = zeros(1,M(k)+1);
+        end
+        for k = 1:npipes
+            node2pipe = find(Ah(:,k)==-1); % o-------
+            pipe2node = find(Ah(:,k)==1); % -------o
+            Pipe_Jfh61H{k}(1,1) = 1;
+            Pipe_Jfh62H{k}(1,end) = 1;
+            Jfh61Hn(k,node2pipe) = -1;
+            Jfh62Hn(k,pipe2node) = -1;
+        end
+        Jfh6H = [blkdiag(Pipe_Jfh61H{:}); blkdiag(Pipe_Jfh62H{:})];
+        Jfh6Hn = [Jfh61Hn;Jfh62Hn];
 
         %% fh7
+        dfh7 = zeros(nnodes,1);
+        for k = 1:nnodes
+            M_pipe2node = 0; M_node2pipe = 0;
+            pipe2node = find(Ah(k,:)==1);
+            node2pipe = find(Ah(k,:)==-1);
+            for i = 1:length(pipe2node)
+                M_pipe2node = M_pipe2node + Pipe_M{pipe2node(i)}(end,t+1);
+            end
+            for i = 1:length(node2pipe)
+                M_node2pipe = M_node2pipe + Pipe_M{node2pipe(i)}(1,t+1);
+            end
+            dfh7(k) = M_pipe2node - M_node2pipe - Node_M(k,t+1);
+        end
+        fh7 = dfh7;
         
+        % Jfh7Mn Jfh7M
+        Jfh7Mn = zeros(nnodes,nnodes);
+        Pipe_Jfh7M = cell(npipes,1);
+        for k = 1:npipes
+            Pipe_Jfh7M{k} = zeros(nnodes,M(k)+1);
+        end
+        for k = 1:nnodes
+            pipe2node = find(Ah(k,:)==1);
+            node2pipe = find(Ah(k,:)==-1);
+            for i = 1:length(pipe2node)
+                Pipe_Jfh7M{pipe2node(i)}(k,end) = 1;
+            end
+            for i = 1:length(node2pipe)
+                Pipe_Jfh7M{node2pipe(i)}(k,1) = -1;
+            end
+            Jfh7Mn(k,k) = -1;
+        end 
+        Jfh7M = horzcat(Pipe_Jfh7M{:});
+        Jfh7Mn(:,ids_connected) = [];
+
+        %% fh8
+        
+
 
     end
 
