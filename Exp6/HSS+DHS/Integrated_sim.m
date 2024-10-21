@@ -10,14 +10,13 @@
 clear;clc;close all;
 DHSdata;Init_data;
 fprintf(' ======================================== \n');
-fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n 4. MacCormark scheme\n');
+fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n 4. First-order upwind scheme\n');
 scheme = input('Selected Scheme:\n');
 fprintf(' ======================================== \n');
 
 for t = 1:N
     %% HSS + DHS
     thermal_err = 1;
-    hydraulic_err = 1;
     while thermal_err>1e-3
         %% Numerical methods parameters
         v = Pipe_M(:,t+1)./s./rho;
@@ -38,9 +37,9 @@ for t = 1:N
                 % MOC
                 MOC_miu = (2*C*Pipe_M(:,t).*lamda-h)./(2*C*Pipe_M(:,t).*lamda+h);
             case 4
-                % MCS
-                MCS_miu1 = Pipe_M(:,t)./rho./s;
-                MCS_miu2 = 1./(C.*rho.*s.*lamda);
+                % FUS
+                FUS_miu1 = tau.*Pipe_M(:,t)./rho./s./h;
+                FUS_miu2 = tau./(C.*rho.*s.*lamda);
         end
 
         %% fh
@@ -72,25 +71,11 @@ for t = 1:N
                         dfhr1{k}(i) = Pipe_Tr{k}(i+1,t+1) - MOC_miu(k)*Pipe_Tr{k}(i,t);
                     end
                 case 4
-                    % MCS
-                    Pipe_Ts{k} = [Pipe_Ts{k}; 80*ones(1,N+1)];
-                    Pipe_Tr{k} = [Pipe_Tr{k}; 40*ones(1,N+1)];
-                    % predict
-                    for i = 1:M(k)+1
-                        Pipe_Ts_pred{k}(i,t+1) = Pipe_Ts{k}(i,t)- MCS_miu1(k)*tau/h*(Pipe_Ts{k}(i+1,t)-Pipe_Ts{k}(i,t)) - tau*MCS_miu2(k)*Pipe_Ts{k}(i,t);
-                        Pipe_Tr_pred{k}(i,t+1) = Pipe_Tr{k}(i,t)- MCS_miu1(k)*tau/h*(Pipe_Tr{k}(i+1,t)-Pipe_Tr{k}(i,t)) - tau*MCS_miu2(k)*Pipe_Tr{k}(i,t);
-                    end
-                    % correct
-                    for i = 2:M(k)+1
-                        Pipe_Ts_corr{k}(i,t+1) = Pipe_Ts_pred{k}(i,t+1) - MCS_miu1(k)*tau/h*(Pipe_Ts_pred{k}(i,t+1)-Pipe_Ts_pred{k}(i-1,t+1)) - tau*MCS_miu2(k)*Pipe_Ts_pred{k}(i,t+1);
-                        Pipe_Tr_corr{k}(i,t+1) = Pipe_Tr_pred{k}(i,t+1) - MCS_miu1(k)*tau/h*(Pipe_Tr_pred{k}(i,t+1)-Pipe_Tr_pred{k}(i-1,t+1)) - tau*MCS_miu2(k)*Pipe_Tr_pred{k}(i,t+1);
-                    end
+                    % FUS
                     for i = 1:M(k)
-                        dfhs1{k}(i) = Pipe_Ts{k}(i+1,t+1) - 0.5*(Pipe_Ts{k}(i+1,t) + Pipe_Ts_corr{k}(i+1,t+1));     
-                        dfhr1{k}(i) = Pipe_Tr{k}(i+1,t+1) - 0.5*(Pipe_Tr{k}(i+1,t) + Pipe_Tr_corr{k}(i+1,t+1));              
+                        dfhs1{k}(i) = Pipe_Ts{k}(i+1,t+1) - Pipe_Ts{k}(i+1,t) + FUS_miu1(k)*(Pipe_Ts{k}(i+1,t) - Pipe_Ts{k}(i,t)) + FUS_miu2(k)*Pipe_Ts{k}(i+1,t);
+                        dfhr1{k}(i) = Pipe_Tr{k}(i+1,t+1) - Pipe_Tr{k}(i+1,t) + FUS_miu1(k)*(Pipe_Tr{k}(i+1,t) - Pipe_Tr{k}(i,t)) + FUS_miu2(k)*Pipe_Tr{k}(i+1,t);
                     end
-                    Pipe_Ts{k} = Pipe_Ts{k}(1:end-1,:);
-                    Pipe_Tr{k} = Pipe_Tr{k}(1:end-1,:);
             end  
         end
         fhs1 = vertcat(dfhs1{:});
@@ -126,7 +111,7 @@ for t = 1:N
                         Pipe_Jfhr1Tr{k}(i,i+1) = 1;
                     end
                 case 4
-                    % MCS
+                    % FUS
                     for i = 1:M(k)
                         Pipe_Jfhs1Ts{k}(i,i+1) = 1;
                         Pipe_Jfhr1Tr{k}(i,i+1) = 1;
@@ -158,7 +143,7 @@ for t = 1:N
                         Pipe_Jfhs1M{k} = zeros(M(k),1);
                         Pipe_Jfhr1M{k} = zeros(M(k),1);
                     case 4
-                        % MCS
+                        % FUS
                         Pipe_Jfhs1M{k} = zeros(M(k),1);
                         Pipe_Jfhr1M{k} = zeros(M(k),1);
                 end
