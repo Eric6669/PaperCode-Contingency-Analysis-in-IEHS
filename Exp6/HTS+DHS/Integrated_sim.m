@@ -445,14 +445,109 @@ for t = 1:N
             dfh52{k} = zeros(M(k),1);
         end
         for k = 1:npipes
-            
+            switch scheme
+                case 1
+                    % EIS
+                    for i = 1:M(k)
+                        dfh51{k}(i) = (Pipe_H{k}(i+1,t+1)-Pipe_H{k}(i+1,t))/tau + (Pipe_M{k}(i+1,t+1)-Pipe_M{k}(i,t+1))/h*a*a/rho/g/s(k);
+                        dfh52{k}(i) = (Pipe_H{k}(i+1,t+1)-Pipe_Hs{k}(i,t+1))*g/h + (Pipe_M{k}(i+1,t+1)-Pipe_M{k}(i+1,t))/rho/s(k)/tau + Pipe_M{k}(i+1,t+1)*Pipe_M{k}(i+1,t+1)*Kf(k)/2/D(k)/rho/rho/s(k)/s(k);
+                    end
+                case 2
+                    % CIS
+                    for i = 1:M(k)
+                        dfh51{k}(i) = (Pipe_H{k}(i,t+1)-Pipe_H{k}(i,t)+Pipe_H{k}(i+1,t+1)-Pipe_H{k}(i+1,t))/tau + (Pipe_M{k}(i+1,t)-Pipe_M{k}(i,t)+Pipe_M{k}(i+1,t+1)-Pipe_M{k}(i,t+1))/h*a*a/rho/g/s(k);
+                        dfh52{k}(i) = (Pipe_H{k}(i+1,t)-Pipe_H{k}(i,t)+Pipe_H{k}(i+1,t+1)-Pipe_H{k}(i,t+1))*g/h + (Pipe_M{k}(i+1,t+1)-Pipe_M{k}(i+1,t)+Pipe_M{k}(i,t+1)-Pipe_M{k}(i,t))/tau/rho/s(k) + (Pipe_M{k}(i,t)^2+Pipe_M{k}(i,t+1)^2+Pipe_M{k}(i+1,t)^2+Pipe_M{k}(i+1,t+1)^2)/4*Kf(k)/D(k)/rho/rho/s(k)/s(k);  
+                    end
+                case 3
+                    % MOC
+                    MOC_beta1 = a./rho./g./s;
+                    MOC_beta2 = Kf.*h./(2*rho^2*g.*s.*s.*D);
+                    for i = 1:M(k)
+                        dfh51{k}(i) = Pipe_H{k}(i+1,t+1) - Pipe_H{k}(i,t) + beta1(k)*(Pipe_M{k}(i+1,t+1) - Pipe_M{k}(i,t)) + beta2(k)/4*(Pipe_M{k}(i+1,t+1)+Pipe_M{k}(i,t))^2;
+                        dfh52{k}(i) = Pipe_H{k}(i+1,t) - Pipe_H{k}(i,t+1) + beta1(k)*(Pipe_M{k}(i,t+1) - Pipe_M{k}(i+1,t)) + beta2(k)/4*(Pipe_M{k}(i,t+1)+Pipe_M{k}(i+1,t))^2;
+                    end
+                case 4
+                    % FUS
+                    for i = 1:M(k)
+                        dfh51{k}(i) = (Pipe_H{k}(i+1,t+1) - Pipe_H{k}(i+1,t))/tau + a*a/rho/g/s(k)/h*(Pipe_M{k}(i+1,t) - Pipe_M{k}(i,t));
+                        dfh52{k}(i) = g/h*(Pipe_H{k}(i+1,t) - Pipe_H{k}(i,t)) + 1/rho/s(k)/tau*(Pipe_M{k}(i+1,t+1) - Pipe_M{k}(i+1,t)) + Kf(k)/2/D(k)/rho/rho/s(k)/s(k) * (Pipe_M{k}(i+1,t))^2;
+                    end
+            end 
+        end 
+
+        % Jfh51M Jfh52M Jfh51H Jfh51H
+        Pipe_Jfh51M = cell(npipes,1); Pipe_Jfh51H = cell(npipes,1);
+        Pipe_Jfh52M = cell(npipes,1); Pipe_Jfh52H = cell(npipes,1);
+        for k = 1:npipes
+            Pipe_Jfh51M{k} = zeros(M(k),M(k)+1);
+            Pipe_Jfh51H{k} = zeros(M(k),M(k)+1);
+            Pipe_Jfh52M{k} = zeros(M(k),M(k)+1);
+            Pipe_Jfh52H{k} = zeros(M(k),M(k)+1);
+        end
+        for k = 1:npipes
+            switch scheme
+                case 1
+                    % EIS
+                    for i = 1:M(k)
+                        Pipe_Jfh51M{k}(i,i) = -a*a/rho/g/s(k)/h;
+                        Pipe_Jfh51M{k}(i,i+1) = a*a/rho/g/s(k)/h;
+                        Pipe_Jfh52M{k}(i,i+1) = 1/rho/s(k)/tau+2*Kf(k)*Pipe_M{k}(i+1,t+1)/2/D(k)/rho/rho/s(k)/s(k);
+                        Pipe_Jfh51H{k}(i,i+1) = 1/tau;
+                        Pipe_Jfh52H{k}(i,i) = -g/h;
+                        Pipe_Jfh52H{k}(i,i+1) = g/h;
+                    end
+                case 2
+                    % CIS
+                    for i = 1:M(k)
+                        Pipe_Jfh51M{k}(i,i) = -a*a/rho/g/s(k)/h;
+                        Pipe_Jfh51M{k}(i,i+1) = a*a/rho/g/s(k)/h;
+                        Pipe_Jfh52M{k}(i,i) =  1/rho/s(k)/tau + Kf(k)/D(k)/rho/rho/s(k)/s(k)/4*Pipe_M{k}(i,t+1);
+                        Pipe_Jfh52M{k}(i,i+1) = 1/rho/s(k)/tau + Kf(k)/D(k)/rho/rho/s(k)/s(k)/4*Pipe_M{k}(i+1,t+1);
+                        Pipe_Jfh51H{k}(i,i) = 1/tau;
+                        Pipe_Jfh51H{k}(i,i+1) = 1/tau;
+                        Pipe_Jfh52H{k}(i,i) = -g/h;
+                        Pipe_Jfh52H{k}(i,i+1) = g/h;
+                    end
+                case 3
+                    % MOC
+                    MOC_beta1 = a./rho./g./s;
+                    MOC_beta2 = Kf.*h./(2*rho^2*g.*s.*s.*D);
+                    for i = 1:M(k)
+                        Pipe_Jfh51M{k}(i,i+1) = MOC_beta1(k) + 0.5*MOC_beta2(k);
+                        Pipe_Jfh52M{k}(i,i) = MOC_beta1(k) + 0.5*MOC_beta2(k);
+                        Pipe_Jfh51H{k}(i,i+1) = 1;
+                        Pipe_Jfh52H{k}(i,i) = -1;
+                    end
+                case 4
+                    % FUS
+                    for i = 1:M(k)
+                        Pipe_Jfh52M{k}(i,i+1) = 1/rho/s(k)/tau;
+                        Pipe_Jfh51H{k}(i,i+1) = 1/tau;
+                    end
+            end
+        end
+        Jfh5M = [blkdiag(Pipe_Jfh51M{:}) ; blkdiag(Pipe_Jfh52M{:})];
+        Jfh5H = [blkdiag(Pipe_Jfh51H{:}) ; blkdiag(Pipe_Jfh52H{:})];
 
 
         %% fh6
+        dfh61 = cell(npipes,1); dfh62 = cell(npipes,1);
+        for k = 1:npipes
+            node2pipe = find(Ah(:,k) == -1); 
+            pipe2node = find(Ah(:,k) == 1); 
+            dfh61{k} = Pipe_H{k}(1,t+1) - Node_H(node2pipe,t+1); % o-------
+            dfh62{k} = Pipe_H{k}(end,t+1) - Node_H(pipe2node,t+1); % -------o
+        end       
+        fh6 = [vertcat(dfh61{:});vertcat(dfh62{:})]
+
+        % Jfh6Hn Jfh6H
 
 
 
 
+
+
+        %% fh7
         
 
     end
