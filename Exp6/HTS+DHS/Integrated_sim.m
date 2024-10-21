@@ -595,8 +595,37 @@ for t = 1:N
         Jfh7Mn(:,ids_connected) = [];
 
         %% fh8
-        
+        dfhphin8 = Node_Phi(:,t+1) - Set_Phind(ceil((tau*t)/(6*60))+1,1:nnodes)';
+        dfhTns8 = zeros(length(ids_source),1);
+        dfhTnr8 = zeros(length(ids_load),1);
+        dfhHn8 = zeros(length(ids_balance_source),1);
 
+        for i = 1:length(ids_source)
+            dfhTns8(i) = Node_Ts{ids_source(i)}(t+1) - Set_Tsnd(ceil((tau*t)/(6*60))+1,i); 
+        end
+        for i = 1:length(ids_load)
+            dfhTnr8(i) = Node_Tr{ids_load(i)}(t+1) - Set_Trnd(ceil((tau*t)/(6*60))+1,i); 
+        end
+        for i = 1:length(ids_balance_source)
+            dfhHn8(i) = Node_H(ids_balance_source(i),t+1) - Set_Hnd(ceil((tau*t)/(6*60))+1,i);
+        end
+
+        fh8 = [dfhphin8([ids_unbalance_source,ids_load]); dfhTns8; dfhTnr8; dfhHn8];
+
+        % Jfh8
+        Jfhphin8_phin = eye(nnodes,nnodes);
+        Jfhphin8_phin([ids_balance_source;ids_connect],:) = []; Jfhphin8_phin(:,ids_connect) = [];
+        JfhTns8_Tns = eye(nnodes,nnodes);
+        JfhTns8_Tns([ids_load;ids_connect],:) = []; 
+        JfhTnr8_Tnr = eye(nnodes,nnodes);
+        JfhTnr8_Tnr([ids_source;ids_connect],:) = [];
+        JfhHn8_Hn = eye(nnodes,nnodes);
+        JfhHn8_Hn([ids_load;ids_connect;ids_unbalance_source],:) = [];
+
+        Jfh8_phin = [Jfhphin8_phin; zeros(nsources+nloads+1,nnodes-nconnects)];
+        Jfh8_Tns = [zeros(nloads+nsources-1,nnodes); JfhTns8_Tns; zeros(nloads+1,nnodes)];
+        Jfh8_Tnr = [zeros(nloads+2*nsources-1,nnodes); JfhTnr8_Tnr; zeros(1,nnodes)];
+        Jfh8_Hn = [zeros(2*nloads+2*nsources-1,nnodes); JfhHn8_Hn];
 
     end
 
