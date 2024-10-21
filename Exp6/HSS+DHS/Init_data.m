@@ -38,17 +38,6 @@ Node_H = 100*ones(nnodes,N+1);
 Node_Phi = 20*ones(nnodes,N+1);
 Node_Phi(ids_connect,:) = 0;
 
-Pipe_Ts_pred = cell(npipes,1);
-Pipe_Tr_pred = cell(npipes,1);
-Pipe_Ts_corr = cell(npipes,1);
-Pipe_Tr_corr = cell(npipes,1);
-for k = 1:npipes
-    Pipe_Ts_pred{k} = zeros(M(k)+1,N+1);
-    Pipe_Tr_pred{k} = zeros(M(k)+1,N+1);
-    Pipe_Ts_corr{k} = zeros(M(k)+1,N+1);
-    Pipe_Tr_corr{k} = zeros(M(k)+1,N+1);
-end
-
 Set_Phind = readtable('MySet.xlsx','Sheet','Set_Phind');
 Set_Tsnd = readtable('MySet.xlsx','Sheet','Set_Tsnd');
 Set_Trnd = readtable('MySet.xlsx','Sheet','Set_Trnd');
