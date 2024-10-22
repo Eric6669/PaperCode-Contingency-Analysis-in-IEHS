@@ -17,7 +17,14 @@ for t = 1:N
     %% HSS + DHS
     thermal_err = 1;
     while thermal_err > 1e-3
+        %% Numerical methods parameters
         Kf = 0.005*ones(npipes,1);
+        CIS_miu1 = 2*C.*rho.*s.*h.*lamda;
+        CIS_miu2 = 2*C.*tau.*lamda;
+        CIS_miu3 = tau*h;
+
+        MOC_beta1 = a./rho./g./s;
+        MOC_beta2 = a.*Kf.*tau./(2*rho.*rho.*g.*s.*s.*D);
         %% fh
         %% fh1
         dfhs1 = cell(npipes,1);
@@ -36,9 +43,6 @@ for t = 1:N
                     end
                 case 2
                     % CIS
-                    CIS_miu1 = 2*C.*rho.*s.*h.*lamda;
-                    CIS_miu2 = 2*C.*tau.*lamda;
-                    CIS_miu3 = tau*h;
                     for i = 1:M(k)
                         dfhs1{k}(i) = (CIS_miu1(k)+Pipe_M{k}(i+1,t+1)*CIS_miu2(k)+CIS_miu3)*Pipe_Ts{k}(i+1,t+1) - (CIS_miu1(k)+Pipe_M{k}(i+1,t+1)*CIS_miu2(k)-CIS_miu3)*Pipe_Ts{k}(i,t) - (Pipe_M{k}(i+1,t+1)*CIS_miu2(k)-CIS_miu1(k)-CIS_miu3)* Pipe_Ts{k}(i,t+1) - (CIS_miu1(k)-Pipe_M{k}(i+1,t+1)*CIS_miu2(k)-CIS_miu3)*Pipe_Ts{k}(i+1,t); 
                         dfhr1{k}(i) = (CIS_miu1(k)+Pipe_M{k}(i+1,t+1)*CIS_miu2(k)+CIS_miu3)*Pipe_Tr{k}(i+1,t+1) - (CIS_miu1(k)+Pipe_M{k}(i+1,t+1)*CIS_miu2(k)-CIS_miu3)*Pipe_Tr{k}(i,t) - (Pipe_M{k}(i+1,t+1)*CIS_miu2(k)-CIS_miu1(k)-CIS_miu3)* Pipe_Tr{k}(i,t+1) - (CIS_miu1(k)-Pipe_M{k}(i+1,t+1)*CIS_miu2(k)-CIS_miu3)*Pipe_Ts{k}(i+1,t);
@@ -460,11 +464,9 @@ for t = 1:N
                     end
                 case 3
                     % MOC
-                    MOC_beta1 = a./rho./g./s;
-                    MOC_beta2 = Kf.*h./(2*rho^2*g.*s.*s.*D);
                     for i = 1:M(k)
-                        dfh51{k}(i) = Pipe_H{k}(i+1,t+1) - Pipe_H{k}(i,t) + MOC_beta1(k)*(Pipe_M{k}(i+1,t+1) - Pipe_M{k}(i,t)) + MOC_beta2(k)/4*(Pipe_M{k}(i+1,t+1)+Pipe_M{k}(i,t))^2;
-                        dfh52{k}(i) = Pipe_H{k}(i+1,t) - Pipe_H{k}(i,t+1) + MOC_beta1(k)*(Pipe_M{k}(i,t+1) - Pipe_M{k}(i+1,t)) + MOC_beta2(k)/4*(Pipe_M{k}(i,t+1)+Pipe_M{k}(i+1,t))^2;
+                        dfh51{k}(i) = Pipe_H{k}(i+1,t+1) - Pipe_H{k}(i,t) + MOC_beta1(k)*(Pipe_M{k}(i+1,t+1) - Pipe_M{k}(i,t)) + MOC_beta2(k)*(Pipe_M{k}(i,t))^2;
+                        dfh52{k}(i) = Pipe_H{k}(i+1,t) - Pipe_H{k}(i,t+1) + MOC_beta1(k)*(Pipe_M{k}(i,t+1) - Pipe_M{k}(i+1,t)) + MOC_beta2(k)*(Pipe_M{k}(i+1,t))^2;
                     end
                 case 4
                     % FUS
@@ -514,8 +516,8 @@ for t = 1:N
                     MOC_beta1 = a./rho./g./s;
                     MOC_beta2 = Kf.*h./(2*rho^2*g.*s.*s.*D);
                     for i = 1:M(k)
-                        Pipe_Jfh51M{k}(i,i+1) = MOC_beta1(k) + 0.5*MOC_beta2(k);
-                        Pipe_Jfh52M{k}(i,i) = MOC_beta1(k) + 0.5*MOC_beta2(k);
+                        Pipe_Jfh51M{k}(i,i+1) = MOC_beta1(k);
+                        Pipe_Jfh52M{k}(i,i) = MOC_beta1(k);
                         Pipe_Jfh51H{k}(i,i+1) = 1;
                         Pipe_Jfh52H{k}(i,i) = -1;
                     end
