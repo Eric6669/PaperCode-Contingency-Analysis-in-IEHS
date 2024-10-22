@@ -676,11 +676,33 @@ for t = 1:N
                 Pipe_H{k}(i,t+1) = Pipe_H{k}(i,t+1) + delta_Pipe_H(delta_id);
             end
         end
-
-
     end
-
-
 end
 
 %% Fig
+t = 2:N+1;
+figure(1);
+subplot(2,1,1);
+for i = 1:nnodes
+    plot(t,Node_M(i,t));hold on;
+end
+title('NodeM-t'); xlabel('t'); ylabel('M(kg/s)');
+
+subplot(2,1,2);
+for i = 1:nnodes
+    plot(t,Node_H(i,t));hold on;
+end
+title('NodeH-t'); xlabel('t'); ylabel('H(m)');
+
+figure(2);
+subplot(2,1,1);
+for i = 1:nnodes
+    plot(t,Node_Ts{i}(t));hold on;
+end
+title('NodeTs-t'); xlabel('t'); ylabel('Ts(C)');
+
+subplot(2,1,2);
+for i = 1:nnodes
+    plot(t,Node_Tr{i}(t));hold on;
+end
+title('NodeTr-t'); xlabel('t'); ylabel('Tr(C)');
