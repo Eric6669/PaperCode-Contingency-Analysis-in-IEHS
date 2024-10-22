@@ -169,11 +169,30 @@ for t = 1:N
         Jfw3Mn(:,ids_connect) = [];
 
         %% fw4
-        
+        dT = zeros(nnodes,1);
+        for k = 1:nnodes
+            dT(k) = Node_Ts{k}(t+1) - Node_Tr{k}(t+1);
+        end
+        dfw4Mn = Node_M(:,t+1) - Set_Phind(ceil((tau*t)/(6*60))+1,1:nnodes)'.*Pbase./C./dT;
+        dfw4Hn = zeros(length(ids_balance_source),1);
+        for i = 1:length(ids_balance_source)
+            dfw4Hn(i) = Node_H(ids_balance_source(i),t+1) - Set_Hnd(ceil((tau*t)/(6*60))+1,i);
+        end
+        fw4 = [dfw4Mn([ids_unbalance_source,ids_load]); dfw4Hn];
 
+        % Jfw4Mn Jfw4Hn
+        JfwMn4_Mn = eye(nnodes,nnodes);
+        JfwMn4_Mn([ids_balance_source;ids_connect],:) = []; JfwMn4_Mn(:,ids_connect) = [];
+        JfwHn4_Hn = eye(nnodes,nnodes);
+        JfwHn4_Hn([ids_load;ids_connect;ids_unbalance_source],:) = [];
+        Jfw4Mn = [JfwMn4_Mn;zeros(length(ids_balance_source),nnodes-nconnects)];
+        Jfw4Hn = [zeros(nnodes-nconnects-length(ids_balance_source),nnodes); JfwHn4_Hn];
 
         d_hydraulic = [fw1;fw2;fw3;fw4];
-        J_hydraulic = [];
+        J_hydraulic = [zeros(2*N_piece,nnodes-nconnects) Jfw1M zeros(2*N_piece,nnodes) Jfw1H;
+                        zeros(2*npipes,nnodes-nconnects+N_piece+npipes) Jfw2Hn Jfw2H;
+                        Jfw3Mn Jfw3M zeros(nnodes,N_piece+nnodes+npipes);
+                        Jfw4Mn zeros(nnodes-nconnects,N_piece+npipes) Jfw4Hn zeros(nnodes-nconnects,N_piece+npipes)];
         delta_X_hydraulic = -J_hydraulic\d_hydraulic;
         hydraulic_err = max(abs(d_hydraulic));
 
