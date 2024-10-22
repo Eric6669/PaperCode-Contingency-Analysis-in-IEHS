@@ -10,7 +10,8 @@ clear;clc;close all;
 DHSdata;Init_data;
 fprintf(' ======================================== \n');
 fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n 4. First-order upwind scheme\n');
-scheme = input('Selected Scheme:\n');
+scheme_thermal = input('Selected Thermal Scheme:\n');
+scheme_hydraulic = input('Selected Hydraulic Scheme:\n');
 fprintf(' ======================================== \n');
 
 for t = 1:N
@@ -34,7 +35,7 @@ for t = 1:N
             dfhr1{k} = zeros(M(k),1);
         end 
         for k = 1:npipes
-            switch scheme
+            switch scheme_thermal
                 case 1
                     % EIS
                     for i = 1:M(k)
@@ -74,7 +75,7 @@ for t = 1:N
         end
 
         for k = 1:npipes
-            switch scheme
+            switch scheme_thermal
                 case 1
                     % EIS
                     for i = 1:M(k)
@@ -112,7 +113,7 @@ for t = 1:N
         end
         for k = 1:npipes
             for i = 1:M(k)
-                switch scheme
+                switch scheme_thermal
                     case 1
                         % EIS
                         Pipe_Jfhs1M{k}(i,i+1) = tau/(rho*s(k)*h)*Pipe_Ts{k}(i+1,t+1) - tau/(rho*s(k)*h)*Pipe_Ts{k}(i,t+1);
@@ -449,7 +450,7 @@ for t = 1:N
             dfh52{k} = zeros(M(k),1);
         end
         for k = 1:npipes
-            switch scheme
+            switch scheme_hydraulic
                 case 1
                     % EIS
                     for i = 1:M(k)
@@ -488,7 +489,7 @@ for t = 1:N
             Pipe_Jfh52H{k} = zeros(M(k),M(k)+1);
         end
         for k = 1:npipes
-            switch scheme
+            switch scheme_hydraulic
                 case 1
                     % EIS
                     for i = 1:M(k)
@@ -682,7 +683,7 @@ for t = 1:N
 end
 
 %% Fig
-t = 2:N+1;
+t = 2000:N+1;
 figure(1);
 subplot(2,1,1);
 for i = 1:nnodes
