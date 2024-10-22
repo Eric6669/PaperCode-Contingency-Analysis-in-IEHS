@@ -16,7 +16,7 @@ N_piece = 0;
 for k =1:npipes
     N_piece = N_piece + M(k);
 end
-filepath = 'Exp6\HTS+DHS\a_1000-x_250-t_0_25';
+filepath = 'Exp6\HTS+DHS\a_1000-x_500-t_0_5';
 InitHn = load(fullfile(filepath, 'InitHn.mat'));
 InitMn = load(fullfile(filepath, 'InitMn.mat'));
 InitPhin = load(fullfile(filepath, 'InitPhin.mat'));
