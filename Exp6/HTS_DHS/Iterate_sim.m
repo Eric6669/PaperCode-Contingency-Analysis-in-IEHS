@@ -550,9 +550,61 @@ for t = 1:N
         dX_thermal = -sparse(J_thermal)\d_thermal;
         thermal_err = max(abs(d_thermal));
 
+        delta_Node_Phi = dX_thermal(1:nsources+nloads);
+        delta_Node_Ts = dX_thermal(nsources+nloads+1:nnodes+nsources+nloads);
+        delta_Node_Tr = dX_thermal(nnodes+nsources+nloads+1:2*nnodes+nsources+nloads);
+        delta_Pipe_Ts = dX_thermal(2*nnodes+nsources+nloads+1:2*nnodes+nsources+nloads+N_piece+npipes);
+        delta_Pipe_Tr = dX_thermal(2*nnodes+nsources+nloads+N_piece+npipes+1:2*nnodes+nsources+nloads+2*N_piece+2*npipes);
+
+        % ids_source differ in cases
+        Node_Phi(1,t+1) = Node_Phi(1,t+1) + delta_Node_Phi(1);
+        Node_Phi(ids_load,t+1) = Node_Phi(ids_load,t+1) + delta_Node_Phi(setdiff(1:length(delta_Node_Phi),1));
+
+        for k = 1:nnodes
+            Node_Ts{k}(t+1) = Node_Ts{k}(t+1) + delta_Node_Ts(k);
+            Node_Tr{k}(t+1) = Node_Tr{k}(t+1) + delta_Node_Tr(k);
+        end
+        for k = 1:npipes
+            for i = 1:(M(k)+1)
+                delta_id = 0;
+                for i1 = 1:(k-1)
+                    delta_id = delta_id + (M(i1)+1);
+                end
+                delta_id = delta_id + i;
+                Pipe_Ts{k}(i,t+1) = Pipe_Ts{k}(i,t+1) + delta_Pipe_Ts(delta_id);
+                Pipe_Tr{k}(i,t+1) = Pipe_Tr{k}(i,t+1) + delta_Pipe_Tr(delta_id);
+            end
+        end
 
     end
 end
 
+%% Fig
+t = 2000:N+1;
+figure(1);
+subplot(2,1,1);
+for i = 1:nnodes
+    plot(t,Node_M(i,t));hold on;
+end
+title('NodeM-t'); xlabel('t'); ylabel('M(kg/s)');
+
+subplot(2,1,2);
+for i = 1:nnodes
+    plot(t,Node_H(i,t));hold on;
+end
+title('NodeH-t'); xlabel('t'); ylabel('H(m)');
+
+figure(2);
+subplot(2,1,1);
+for i = 1:nnodes
+    plot(t,Node_Ts{i}(t));hold on;
+end
+title('NodeTs-t'); xlabel('t'); ylabel('Ts(C)');
+
+subplot(2,1,2);
+for i = 1:nnodes
+    plot(t,Node_Tr{i}(t));hold on;
+end
+title('NodeTr-t'); xlabel('t'); ylabel('Tr(C)');
 
 
