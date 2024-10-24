@@ -1,5 +1,5 @@
 % /*
-%  * @Descripttion: 
+%  * @Descripttion: CIS Non-convergence
 %  * @version: 
 %  * @Author: Ke Wang
 %  * @Date: 2024-10-22 14:54:17
@@ -10,7 +10,8 @@ clear;clc;close all;
 DHSdata;Init_data;
 fprintf(' ======================================== \n');
 fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n');
-scheme = input('Selected Scheme:\n');
+scheme_hydraulic = input('Selected Hydraulic Scheme:\n');
+scheme_thermal = input('Selected Thermal Scheme:\n');
 fprintf(' ======================================== \n');
 
 for t = 1:N
@@ -33,7 +34,7 @@ for t = 1:N
             dfw12{k} = zeros(M(k),1);
         end
         for k = 1:npipes
-            switch scheme
+            switch scheme_hydraulic
                 case 1
                     % EIS
                     for i = 1:M(k)
@@ -66,7 +67,7 @@ for t = 1:N
             Pipe_Jfw12H{k} = zeros(M(k),M(k)+1);
         end
         for k = 1:npipes
-            switch scheme
+            switch scheme_hydraulic
                 case 1
                     % EIS
                     for i = 1:M(k)
@@ -544,7 +545,7 @@ for t = 1:N
         d_thermal = [fh1;fh2;fh3;fh4;fh5];
         J_thermal = [zeros(2*N_piece,3*nnodes-nconnects) Jfh1Ts Jfh1Tr;
                     zeros(2*npipes,nnodes-nconnects) Jfh2Tns Jfh2Tnr Jfh2Ts Jfh2Tr;            
-                    zeros(nnodes+nconnects,nconnects) Jfh3Tns Jfh3Trn Jfh3Ts Jfh3Tr;
+                    zeros(nnodes+nconnects,nnodes-nconnects) Jfh3Tns Jfh3Tnr Jfh3Ts Jfh3Tr;
                     Jfh4phin Jfh4Tns Jfh4Tnr zeros(nnodes-nconnects,2*N_piece+2*npipes);
                     zeros(nnodes-nconnects,nnodes-nconnects) Jfh5Tns Jfh5Tnr zeros(nnodes-nconnects,2*N_piece+2*npipes)];
         dX_thermal = -sparse(J_thermal)\d_thermal;
