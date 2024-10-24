@@ -7,7 +7,7 @@
 %  * @LastEditTime: 2024-10-19 13:31:29
 %  */
 a = 1000;
-tau = 0.5;
+tau = 0.5; tau_thermal = 6*60;
 tsim = 3600*6; % total simulation time 6h
 N = tsim/tau; % 1<=t<=N  N=120
 h = 500; % dx = 250m
