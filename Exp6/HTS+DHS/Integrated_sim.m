@@ -10,8 +10,8 @@ clear;clc;close all;
 DHSdata;Init_data;
 fprintf(' ======================================== \n');
 fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n 4. First-order upwind scheme\n');
-scheme_thermal = input('Selected Thermal Scheme:\n');
 scheme_hydraulic = input('Selected Hydraulic Scheme:\n');
+scheme_thermal = input('Selected Thermal Scheme:\n');
 fprintf(' ======================================== \n');
 
 for t = 1:N
