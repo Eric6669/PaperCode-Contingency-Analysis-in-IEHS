@@ -9,12 +9,12 @@
 
 clear;clc;close all;
 DHSdata;Init_data; 
-global P_chp0_hslack; %#ok<GVMIS>
+global P_chp0_hslack EPS_contingency_list t_eps_contingency; %#ok<GVMIS>
 fprintf(' ======================================== \n');
 fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n 4. First-order upwind scheme\n');
 scheme = input('Selected Scheme:\n');
 fprintf(' ======================================== \n');
-
+EPS_contingency_list = 0; t_eps_contingency = 60;
 
 for t = 1:N
     tic
@@ -603,13 +603,18 @@ for t = 1:N
     nbus = length(bus(:,1));
 
     %% record power
+    for i = 1:nbus
+        Ut{i}(t+1) = U(i);
+        citat{i}(t+1) = cita(i);
+    end
+    St{t+1} = S;
     P_hslack(t+1) = P_chp0_hslack; 
     Phi_hslack(t+1) = Phi_chp0_hslack;
     P_eslack(t+1) = gen(1,2);
 end
 
-%% Fig
 t = 2:N+1;
+%% Fig
 figure(1);
 subplot(2,1,1);
 for i = 1:nnodes
@@ -638,11 +643,24 @@ title('NodeTr-t'); xlabel('t'); ylabel('Tr(C)');
 
 figure(3);
 subplot(2,1,1);
-plot(t,Pchp{i}(t));hold on;
-title('CHP P-t'); xlabel('t'); ylabel('P(MW)'); legend('CHP1','CHP2','CHP3');
+plot(t,P_hslack(t));hold on;
+plot(t,P_eslack(t));hold on;
+title('CHP P-t'); xlabel('t'); ylabel('P(MW)');
 
 subplot(2,1,2);
-plot(t,Phichp{i}(t));hold on;
-title('CHP Phi-t'); xlabel('t'); ylabel('Phi(MW)'); legend('CHP1','CHP2','CHP3');
+plot(t,Phi_hslack(t));hold on;
+title('CHP Phi-t'); xlabel('t'); ylabel('Phi(MW)');
 
+figure(4);
+subplot(2,1,1);
+for i = 1:nbus
+    plot(t,Ut{i}(t));hold on;
+end
+title('U-t'); xlabel('t'); ylabel('U(V)');
+
+subplot(2,1,2);
+for i = 1:nbus
+    plot(t,citat{i}(t));hold on;
+end
+title('cita-t'); xlabel('t'); ylabel('cita(degree)');
 
