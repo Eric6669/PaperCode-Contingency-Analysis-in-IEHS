@@ -9,7 +9,7 @@
 global Set_Eload tau; %#ok<GVMIS>
 a = 1000;
 tau = 0.5;
-tsim = 3600*7; % total simulation time 6h
+tsim = 3600*1; % total simulation time 6h
 N = tsim/tau; % 1<=t<=N  N=120
 h = 500; % dx = 250m
 M = round(len./h); % 1<=x<=M
@@ -17,7 +17,7 @@ N_piece = 0;
 for k =1:npipes
     N_piece = N_piece + M(k);
 end
-filepath = 'Exp6\HSS+DHS';
+filepath = 'Exp6\HSS+IEHS';
 InitHn = load(fullfile(filepath, 'Hn.mat'));
 InitMn = load(fullfile(filepath, 'Mn.mat'));
 InitPhin = load(fullfile(filepath, 'Phin.mat'));
@@ -47,9 +47,9 @@ Node_M = InitMn.Node_M;
 Node_H = InitHn.Node_H;
 Node_Phi = InitPhin.Node_Phi;
 
-Set_Phind = readtable('MySet.xlsx','Sheet','Set_Phind');
-Set_Tsnd = readtable('MySet.xlsx','Sheet','Set_Tsnd');
-Set_Trnd = readtable('MySet.xlsx','Sheet','Set_Trnd');
+Set_Phind = readtable('Leak.xlsx','Sheet','Set_Phind');
+Set_Tsnd = readtable('Leak.xlsx','Sheet','Set_Tsnd');
+Set_Trnd = readtable('Leak.xlsx','Sheet','Set_Trnd');
 Set_Eload = readtable('ELoad.xlsx','Sheet','ELoad');
 Set_Phind = table2array(Set_Phind);
 Set_Tsnd = table2array(Set_Tsnd);
