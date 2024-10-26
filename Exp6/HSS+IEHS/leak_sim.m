@@ -506,7 +506,15 @@ for t = 1:N
         Jfh7H = eye(npipes,npipes);
 
         %% fh8
-        dfhphin8 = Node_Phi(:,t+1) - Set_Phind(ceil((tau*t)/(6*60))+1,1:nnodes)';
+        % leak 
+        dfhphin8 = zeros(nnodes,1);
+        dfhphin8(1:nnodes-1,1) = Node_Phi(1:nnodes-1,t+1) - Set_Phind(ceil((tau*t)/(6*60))+1,1:nnodes-1)';
+        if t < t_leak
+            dfhphin8(nnodes,1) = 0;
+        elseif t >= t_leak
+            dfhphin8(nnodes,1) = Node_Phi(nnodes,t+1) - C/Pbase*(rho*s_leak*sqrt(2*g*Node_H(nnodes,t+1)))*(Node_Ts{nnodes}(t+1)-Node_Tr{nnodes}(t+1));
+        end
+        % leak
         dfhTns8 = zeros(length(ids_source),1);
         dfhTnr8 = zeros(length(ids_load),1);
         dfhHn8 = zeros(length(ids_balance_source),1);
