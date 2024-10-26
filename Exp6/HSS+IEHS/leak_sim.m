@@ -622,7 +622,7 @@ for t = 1:N
     P_eslack(t+1) = gen(1,2);
 end
 
-t = 2:N+1;
+t = 7201:N+1;
 %% Fig
 figure(1);
 subplot(2,1,1);
