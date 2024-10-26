@@ -7,7 +7,7 @@
 %  * @LastEditTime: 2024-10-11 15:12:06
 %  */
 tau = 0.5;
-tsim = 3600*6; % total simulation time 6h
+tsim = 3600*7; % total simulation time 6h
 N = tsim/tau; % 1<=t<=N  N=120
 h = 500; % dx = 250m
 M = round(len./h); % 1<=x<=M
@@ -41,8 +41,6 @@ Node_Phi(ids_connect,:) = 0;
 Set_Phind = readtable('MySet.xlsx','Sheet','Set_Phind');
 Set_Tsnd = readtable('MySet.xlsx','Sheet','Set_Tsnd');
 Set_Trnd = readtable('MySet.xlsx','Sheet','Set_Trnd');
-Set_Hnd = readtable('MySet.xlsx','Sheet','Set_Hnd');
 Set_Phind = table2array(Set_Phind);
 Set_Tsnd = table2array(Set_Tsnd);
 Set_Trnd = table2array(Set_Trnd);
-Set_Hnd = table2array(Set_Hnd);
