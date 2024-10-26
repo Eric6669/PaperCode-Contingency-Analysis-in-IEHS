@@ -683,7 +683,7 @@ for t = 1:N
 end
 
 %% Fig
-t = 2000:N+1;
+t = 2:N+1;
 figure(1);
 subplot(2,1,1);
 for i = 1:nnodes
