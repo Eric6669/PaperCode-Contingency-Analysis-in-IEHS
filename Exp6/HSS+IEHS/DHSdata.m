@@ -6,6 +6,7 @@
 %  * @LastEditors: Ke Wang
 %  * @LastEditTime: 2024-10-11 14:16:50
 %  */
+global HS_contingency_list x_leak; %#ok<GVMIS>
 pipe = [	
     % fnode	tnode	length (m)	diameter (m) roughness // transfer resistance
     1	2	3500	0.5 0.0005 0.2
@@ -29,6 +30,16 @@ node = [
     % 2 1 1
     % 3 1 2
 ];
+
+%% HS contingency
+if HS_contingency_list ~= 0
+    virtual_node = [7 1 2];
+    node = vertcat(node, virtual_node);
+    virtual_pipe1 = [pipe(HS_contingency_list,1) 7 x_leak pipe(HS_contingency_list,4:6)];
+    virtual_pipe2 = [7 pipe(HS_contingency_list,2) pipe(HS_contingency_list,3)-x_leak pipe(HS_contingency_list,4:6)];
+    pipe(HS_contingency_list,:) = [];
+    pipe = [pipe; virtual_pipe1; virtual_pipe2];
+end
 
 nnodes = length(node(:,1));
 npipes = length(pipe(:,1));
