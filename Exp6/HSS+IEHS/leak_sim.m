@@ -14,7 +14,7 @@ fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of c
 scheme = input('Selected Scheme:\n');
 fprintf(' ======================================== \n');
 EPS_contingency_list = 0; t_eps_contingency = 28801;
-HS_contingency_list = 1; t_leak = 28801; x_leak = 3000; d_leak = 0.05; s_leak = pi*d_leak*d_leak/4;
+HS_contingency_list = 1; t_leak = 188; x_leak = 3000; d_leak = 0.03; s_leak = pi*d_leak*d_leak/4;
 DHSdata;Init_data; 
 
 for t = 1:N
@@ -507,12 +507,12 @@ for t = 1:N
 
         %% fh8
         % leak 
-        dfhphin8 = zeros(nnodes,1);
+        dfhphin8 = zeros(nnodes-1,1);
         dfhphin8(1:nnodes-1,1) = Node_Phi(1:nnodes-1,t+1) - Set_Phind(ceil((tau*t)/(6*60))+1,1:nnodes-1)';
         if t < t_leak
-            dfhphin8(nnodes,1) = 0;
+            dfhMn8 = Node_M(nnodes,t+1) - 0;
         elseif t >= t_leak
-            dfhphin8(nnodes,1) = Node_Phi(nnodes,t+1) - C/Pbase*(rho*s_leak*sqrt(2*g*Node_H(nnodes,t+1)))*(Node_Ts{nnodes}(t+1)-Node_Tr{nnodes}(t+1));
+            dfhMn8 = Node_M(nnodes,t+1) - rho*s_leak*sqrt(2*g*Node_H(nnodes,t+1));
         end
         % leak
         dfhTns8 = zeros(length(ids_source),1);
@@ -526,14 +526,23 @@ for t = 1:N
             dfhTnr8(i) = Node_Tr{ids_load(i)}(t+1) - Set_Trnd(ceil((tau*t)/(6*60))+1,i); 
         end
         for i = 1:length(ids_balance_source)
-            dfhHn8(i) = Node_H(ids_balance_source(i),t+1) - (1e-5*Pipe_M(1,t+1)^2 + 1e-2*Pipe_M(1,t+1) + 700);
+            dfhHn8(i) = Node_H(ids_balance_source(i),t+1) - (1e-5*Pipe_M(1,t+1)^2 + 1e-2*Pipe_M(1,t+1) + 1000);
         end
 
-        fh8 = [dfhphin8([ids_unbalance_source,ids_load]); dfhTns8; dfhTnr8; dfhHn8];
+        fh8 = [dfhphin8([ids_unbalance_source,setdiff(ids_load,7)]); dfhMn8; dfhTns8; dfhTnr8; dfhHn8];
 
         % Jfh8
+        % leak
         Jfhphin8_phin = eye(nnodes,nnodes);
-        Jfhphin8_phin([ids_balance_source;ids_connect],:) = []; Jfhphin8_phin(:,ids_connect) = [];
+        Jfhphin8_phin([ids_balance_source;ids_connect;nnodes],:) = []; Jfhphin8_phin(:,ids_connect) = [];
+
+        JfhMn8_Mn = zeros(1,nnodes);
+        JfhMn8_Mn(1,nnodes) = 1; JfhMn8_Mn(:,ids_connect) = [];
+
+        JfhMn8_Hn = zeros(1,nnodes);
+        JfhMn8_Hn(1,nnodes) = -0.5*rho*s_leak*sqrt(2*g)/sqrt(Node_H(nnodes,t+1));
+        % leak
+
         JfhTns8_Tns = eye(nnodes,nnodes);
         JfhTns8_Tns([ids_load;ids_connect],:) = []; 
         JfhTnr8_Tnr = eye(nnodes,nnodes);
@@ -541,10 +550,11 @@ for t = 1:N
         JfhHn8_Hn = eye(nnodes,nnodes);
         JfhHn8_Hn([ids_load;ids_connect;ids_unbalance_source],:) = [];
 
-        Jfh8_phin = [Jfhphin8_phin; zeros(nsources+nloads+1,nnodes-nconnects)];
+        Jfh8_phin = [Jfhphin8_phin; zeros(nsources+nloads+2,nnodes-nconnects)];
         Jfh8_Tns = [zeros(nloads+nsources-1,nnodes); JfhTns8_Tns; zeros(nloads+1,nnodes)];
         Jfh8_Tnr = [zeros(nloads+2*nsources-1,nnodes); JfhTnr8_Tnr; zeros(1,nnodes)];
-        Jfh8_Hn = [zeros(2*nloads+2*nsources-1,nnodes); JfhHn8_Hn];
+        Jfh8_Hn = [zeros(nloads+nsources-2,nnodes); JfhMn8_Hn; zeros(nsources+nloads,nnodes); JfhHn8_Hn];
+        Jfh8_Mn = [zeros(nloads+nsources-2,nnodes-nconnects); JfhMn8_Mn; zeros(nsources+nloads+1,nnodes-nconnects)];
 
         %% X = -J\d
         d_thermal = [fh1;fh2;fh3;fh4;fh5;fh6;fh7;fh8];
@@ -555,7 +565,7 @@ for t = 1:N
                     zeros(npipes+1,2*N_piece+2*npipes+3*nnodes-nconnects) Jfh5Mn Jfh5M zeros(npipes+1,nnodes+npipes);
                     zeros(nnodes-1,2*N_piece+3*npipes+4*nnodes-2*nconnects) Jfh6Hn Jfh6H;
                     zeros(npipes,2*N_piece+2*npipes+4*nnodes-2*nconnects) Jfh7M zeros(npipes,nnodes) Jfh7H;
-                    Jfh8_phin Jfh8_Tns Jfh8_Tnr zeros(2*nnodes-2*nconnects,2*N_piece+3*npipes+nnodes-nconnects) Jfh8_Hn zeros(2*nnodes-2*nconnects,npipes)];
+                    Jfh8_phin Jfh8_Tns Jfh8_Tnr zeros(2*nnodes-2*nconnects,2*N_piece+2*npipes) Jfh8_Mn zeros(2*nnodes-2*nconnects,npipes) Jfh8_Hn zeros(2*nnodes-2*nconnects,npipes)];
         dX_thermal = -sparse(J_thermal)\d_thermal;
         thermal_err = max(abs(d_thermal));
 
@@ -672,25 +682,3 @@ for i = 1:nbus
     plot(t,citat{i}(t));hold on;
 end
 title('cita-t'); xlabel('t'); ylabel('cita(degree)');
-
-%% PI
-% PIv
-Ubaset = 1.03; dU = 0.05;
-PIv = 0;
-for t = 7201:N+1
-    for i = 1:nbus
-        PIv = PIv + ((Ut{i}(t)-Ubaset)/dU)^2;
-    end
-end
-
-% PIss
-Smax = 500;
-PIs = 0;
-for t = 7201:N+1
-    for i = 1:nbus
-        for j = 1:nbus
-            PIs = PIs + (St{t}(i,j)/Smax)^2;
-        end
-    end
-end
-
