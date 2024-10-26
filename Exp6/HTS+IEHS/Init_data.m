@@ -17,28 +17,35 @@ N_piece = 0;
 for k =1:npipes
     N_piece = N_piece + M(k);
 end
+filepath = 'Exp6\HSS+DHS';
+InitHn = load(fullfile(filepath, 'Hn.mat'));
+InitMn = load(fullfile(filepath, 'Mn.mat'));
+InitPhin = load(fullfile(filepath, 'Phin.mat'));
+InitTsn = load(fullfile(filepath, 'Tsn.mat'));
+InitTrn = load(fullfile(filepath, 'Trn.mat'));
 
 %% Variables
 Pipe_Ts = cell(npipes,1);
 Pipe_Tr = cell(npipes,1);
+Pipe_M = cell(npipes,1);
+Pipe_H = cell(npipes,1);
 Node_Ts = cell(nnodes,1);
 Node_Tr = cell(nnodes,1);
 for k = 1:npipes
     Pipe_Ts{k} = 80*ones(M(k)+1,N+1);
     Pipe_Tr{k} = 40*ones(M(k)+1,N+1);
+    Pipe_M{k} = 100*ones(M(k)+1,N+1);
+    Pipe_H{k} = 1000*ones(M(k)+1,N+1);
 end
 for k = 1:nnodes
-    Node_Ts{k} = 80*ones(N+1,1);
-    Node_Tr{k} = 40*ones(N+1,1);
+    Node_Ts{k} = InitTsn.Node_Ts{k};
+    Node_Tr{k} = InitTrn.Node_Tr{k};
 end
 Node_Ta = 0;
-Pipe_M = 20*ones(npipes,N+1);
-Pipe_H = 100*ones(npipes,N+1);
-Node_M = 20*ones(nnodes,N+1);
-Node_M(ids_connect,:) = 0;
-Node_H = 100*ones(nnodes,N+1);
-Node_Phi = 20*ones(nnodes,N+1);
-Node_Phi(ids_connect,:) = 0;
+
+Node_M = InitMn.Node_M;
+Node_H = InitHn.Node_H;
+Node_Phi = InitPhin.Node_Phi;
 
 Set_Phind = readtable('MySet.xlsx','Sheet','Set_Phind');
 Set_Tsnd = readtable('MySet.xlsx','Sheet','Set_Tsnd');
