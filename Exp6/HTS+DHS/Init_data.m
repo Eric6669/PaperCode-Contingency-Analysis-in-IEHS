@@ -16,12 +16,12 @@ N_piece = 0;
 for k =1:npipes
     N_piece = N_piece + M(k);
 end
-filepath = 'Exp6\HTS+DHS\a_1000-x_500-t_0_5';
-InitHn = load(fullfile(filepath, 'InitHn.mat'));
-InitMn = load(fullfile(filepath, 'InitMn.mat'));
-InitPhin = load(fullfile(filepath, 'InitPhin.mat'));
-InitTsn = load(fullfile(filepath, 'InitTsn.mat'));
-InitTrn = load(fullfile(filepath, 'InitTrn.mat'));
+filepath = 'Exp6\HSS+DHS';
+InitHn = load(fullfile(filepath, 'Hn.mat'));
+InitMn = load(fullfile(filepath, 'Mn.mat'));
+InitPhin = load(fullfile(filepath, 'Phin.mat'));
+InitTsn = load(fullfile(filepath, 'Tsn.mat'));
+InitTrn = load(fullfile(filepath, 'Trn.mat'));
 
 %% Variables
 Pipe_Ts = cell(npipes,1);
