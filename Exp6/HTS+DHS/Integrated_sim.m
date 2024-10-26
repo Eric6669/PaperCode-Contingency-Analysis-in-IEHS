@@ -611,7 +611,7 @@ for t = 1:N
             dfhTnr8(i) = Node_Tr{ids_load(i)}(t+1) - Set_Trnd(ceil((tau*t)/(6*60))+1,i); 
         end
         for i = 1:length(ids_balance_source)
-            dfhHn8(i) = Node_H(ids_balance_source(i),t+1) - Set_Hnd(ceil((tau*t)/(6*60))+1,i);
+            dfhHn8(i) = Node_H(ids_balance_source(i),t+1) - (0.01*Pipe_M{1}(1,t+1)^2 + 0.1*Pipe_M{1}(1,t+1) + 100);
         end
 
         fh8 = [dfhphin8([ids_unbalance_source,ids_load]); dfhTns8; dfhTnr8; dfhHn8];
