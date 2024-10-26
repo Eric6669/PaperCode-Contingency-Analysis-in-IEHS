@@ -6,6 +6,7 @@
 %  * @LastEditors: Ke Wang
 %  * @LastEditTime: 2024-10-11 15:12:06
 %  */
+global Set_Eload tau;
 tau = 0.5;
 tsim = 3600*6; % total simulation time 6h
 N = tsim/tau; % 1<=t<=N  N=120
