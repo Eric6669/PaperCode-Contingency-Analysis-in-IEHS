@@ -189,7 +189,7 @@ for t = 1:N
         % leak
         dfw4Hn = zeros(length(ids_balance_source),1);
         for i = 1:length(ids_balance_source)
-            dfw4Hn(i) = Node_H(ids_balance_source(i),t+1) - Set_Hnd(ceil((tau*t)/(6*60))+1,i);
+            dfw4Hn(i) = Node_H(ids_balance_source(i),t+1) - (1e-5*Pipe_M{1}(1,t+1)^2 + 1e-2*Pipe_M{1}(1,t+1) + 700);
         end
         fw4 = [dfw4Mn([ids_unbalance_source,ids_load]); dfw4Hn];
 
@@ -671,17 +671,17 @@ for i = 1:nbus
 end
 title('cita-t'); xlabel('t'); ylabel('cita(degree)');
 
-save('Exp6\HTS+IEHS\Mn.mat', 'Node_M');
-save('Exp6\HTS+IEHS\Hn.mat', 'Node_H');
-save('Exp6\HTS+IEHS\Phin.mat', 'Node_Phi');
-save('Exp6\HTS+IEHS\Tsn.mat', 'Node_Ts');
-save('Exp6\HTS+IEHS\Trn.mat', 'Node_Tr');
-save('Exp6\HTS+IEHS\Mp.mat', 'Pipe_M');
-save('Exp6\HTS+IEHS\Hp.mat', 'Pipe_H');
-save('Exp6\HTS+IEHS\Tsp.mat', 'Pipe_Ts');
-save('Exp6\HTS+IEHS\Trp.mat', 'Pipe_Tr');
-save('Exp6\HTS+IEHS\P_hslack.mat', 'P_hslack');
-save('Exp6\HTS+IEHS\Phi_hslack.mat', 'Phi_hslack');
-save('Exp6\HTS+IEHS\Ut.mat', 'Ut');
-save('Exp6\HTS+IEHS\citat.mat', 'citat');
+save('Exp6\HTS_IEHS\Mn.mat', 'Node_M');
+save('Exp6\HTS_IEHS\Hn.mat', 'Node_H');
+save('Exp6\HTS_IEHS\Phin.mat', 'Node_Phi');
+save('Exp6\HTS_IEHS\Tsn.mat', 'Node_Ts');
+save('Exp6\HTS_IEHS\Trn.mat', 'Node_Tr');
+save('Exp6\HTS_IEHS\Mp.mat', 'Pipe_M');
+save('Exp6\HTS_IEHS\Hp.mat', 'Pipe_H');
+save('Exp6\HTS_IEHS\Tsp.mat', 'Pipe_Ts');
+save('Exp6\HTS_IEHS\Trp.mat', 'Pipe_Tr');
+save('Exp6\HTS_IEHS\P_hslack.mat', 'P_hslack');
+save('Exp6\HTS_IEHS\Phi_hslack.mat', 'Phi_hslack');
+save('Exp6\HTS_IEHS\Ut.mat', 'Ut');
+save('Exp6\HTS_IEHS\citat.mat', 'citat');
 
