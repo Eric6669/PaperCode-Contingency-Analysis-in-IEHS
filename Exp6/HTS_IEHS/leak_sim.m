@@ -21,7 +21,7 @@ tic
 for t = 1:N
     %% HSS + DHS
     hydraulic_err = 1; thermal_err = 1;
-    while hydraulic_err > 1e-3 || thermal_err > 1e-3
+    while hydraulic_err > 1e-4 || thermal_err > 1e-4
         %% Numerical methods parameters
         Kf = 0.005*ones(npipes,1);
         CIS_miu1 = 2*C.*rho.*s.*h.*lamda;
@@ -182,7 +182,7 @@ for t = 1:N
         dfw4Mn = zeros(nnodes,1);
         dfw4Mn(1:nnodes-1) = Node_M(1:nnodes-1,t+1) - Set_Phind(ceil((tau*t)/(6*60))+1,1:nnodes-1)'.*Pbase./C./dT(1:nnodes-1);
         if t < t_leak
-            dfw4Mn(nnodes) = 0;
+            dfw4Mn(nnodes) = Node_M(nnodes,t+1) - 0;
         elseif t >= t_leak
             dfw4Mn(nnodes) = Node_M(nnodes,t+1) - rho*s_leak*sqrt(2*g*Node_H(nnodes,t+1));
         end
@@ -198,7 +198,11 @@ for t = 1:N
         JfwMn4_Mn([ids_balance_source;ids_connect],:) = []; JfwMn4_Mn(:,ids_connect) = [];
         % leak
         JfwMn4_Hn = zeros(nnodes,nnodes);
-        JfwMn4_Hn(nnodes,nnodes) = -0.5*rho*s_leak*sqrt(2*g)/sqrt(Node_H(nnodes,t+1));
+        if t < t_leak    
+            JfwMn4_Hn(nnodes,nnodes) = 0;
+        elseif t >= t_leak
+            JfwMn4_Hn(nnodes,nnodes) = -0.5*rho*s_leak*sqrt(2*g)/sqrt(Node_H(nnodes,t+1));
+        end
         JfwMn4_Hn([ids_balance_source;ids_connect],:) = [];
         % leak
         JfwHn4_Hn = eye(nnodes,nnodes);
