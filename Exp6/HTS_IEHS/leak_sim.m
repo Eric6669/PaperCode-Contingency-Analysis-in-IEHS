@@ -8,12 +8,15 @@
 %  */
 
 clear;clc;close all;
-DHSdata;Init_data;
+global P_chp0_hslack EPS_contingency_list t_eps_contingency HS_contingency_list x_leak t; %#ok<GVMIS>
 fprintf(' ======================================== \n');
 fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n');
 scheme_hydraulic = input('Selected Hydraulic Scheme:\n');
 scheme_thermal = input('Selected Thermal Scheme:\n');
 fprintf(' ======================================== \n');
+EPS_contingency_list = 0; t_eps_contingency = 28801;
+HS_contingency_list = 2; t_leak = 28801; x_leak = 1000; d_leak = 0.03; s_leak = pi*d_leak*d_leak/4;
+DHSdata;Init_data;
 
 for t = 1:N
     %% HSS + DHS
@@ -175,7 +178,15 @@ for t = 1:N
         for k = 1:nnodes
             dT(k) = Node_Ts{k}(t+1) - Node_Tr{k}(t+1);
         end
-        dfw4Mn = Node_M(:,t+1) - Set_Phind(ceil((tau*t)/(6*60))+1,1:nnodes)'.*Pbase./C./dT;
+        % leak
+        dfw4Mn = zeros(nnodes,1);
+        dfw4Mn(1:nnodes-1) = Node_M(1:nnodes-1,t+1) - Set_Phind(ceil((tau*t)/(6*60))+1,1:nnodes-1)'.*Pbase./C./dT(1:nnodes-1);
+        if t < t_leak
+            dfw4Mn(nnodes) = 0;
+        elseif t >= t_leak
+            dfw4Mn(nnodes) = Node_M(nnodes,t+1) - rho*s_leak*sqrt(2*g*Node_H(nnodes,t+1));
+        end
+        % leak
         dfw4Hn = zeros(length(ids_balance_source),1);
         for i = 1:length(ids_balance_source)
             dfw4Hn(i) = Node_H(ids_balance_source(i),t+1) - Set_Hnd(ceil((tau*t)/(6*60))+1,i);
@@ -185,10 +196,15 @@ for t = 1:N
         % Jfw4Mn Jfw4Hn
         JfwMn4_Mn = eye(nnodes,nnodes);
         JfwMn4_Mn([ids_balance_source;ids_connect],:) = []; JfwMn4_Mn(:,ids_connect) = [];
+        % leak
+        JfwMn4_Hn = zeros(nnodes,nnodes);
+        JfwMn4_Hn(nnodes,nnodes) = -0.5*rho*s_leak*sqrt(2*g)/sqrt(Node_H(nnodes,t+1));
+        JfwMn4_Hn([ids_balance_source;ids_connect],:) = [];
+        % leak
         JfwHn4_Hn = eye(nnodes,nnodes);
         JfwHn4_Hn([ids_load;ids_connect;ids_unbalance_source],:) = [];
         Jfw4Mn = [JfwMn4_Mn;zeros(length(ids_balance_source),nnodes-nconnects)];
-        Jfw4Hn = [zeros(nnodes-nconnects-length(ids_balance_source),nnodes); JfwHn4_Hn];
+        Jfw4Hn = [JfwMn4_Hn; JfwHn4_Hn];
 
         d_hydraulic = [fw1;fw2;fw3;fw4];
         J_hydraulic = [zeros(2*N_piece,nnodes-nconnects) Jfw1M zeros(2*N_piece,nnodes) Jfw1H;
@@ -577,12 +593,35 @@ for t = 1:N
                 Pipe_Tr{k}(i,t+1) = Pipe_Tr{k}(i,t+1) + delta_Pipe_Tr(delta_id);
             end
         end
-
     end
+    %% CHP0 heat slack node
+    Cm0 = 1.3;
+    Phi_chp0_hslack = Node_Phi(1,t+1);
+    P_chp0_hslack = Phi_chp0_hslack/Cm0;
+
+    %% EPS
+    [baseMVA,bus,gen,branch,success,et] = runpf(EPSdata);
+    U = bus(:,8); cita = bus(:,9); S = zeros(length(branch(:,1)));
+    for k = 1:length(branch(:,1))
+        S(branch(k,1),branch(k,2)) = abs(branch(k,14)+1i*branch(k,15));
+        S(branch(k,2),branch(k,1)) = abs(branch(k,16)+1i*branch(k,17));
+    end
+    nbus = length(bus(:,1));
+
+    %% record power
+    for i = 1:nbus
+        Ut{i}(t+1) = U(i);
+        citat{i}(t+1) = cita(i);
+    end
+    St{t+1} = S;
+    P_hslack(t+1) = P_chp0_hslack; 
+    Phi_hslack(t+1) = Phi_chp0_hslack;
+    P_eslack(t+1) = gen(1,2);
+
 end
 
 %% Fig
-t = 2000:N+1;
+t = 2:N+1;
 figure(1);
 subplot(2,1,1);
 for i = 1:nnodes
@@ -609,4 +648,40 @@ for i = 1:nnodes
 end
 title('NodeTr-t'); xlabel('t'); ylabel('Tr(C)');
 
+figure(3);
+subplot(2,1,1);
+plot(t,P_hslack(t));hold on;
+plot(t,P_eslack(t));hold on;
+title('CHP P-t'); xlabel('t'); ylabel('P(MW)');
+
+subplot(2,1,2);
+plot(t,Phi_hslack(t));hold on;
+title('CHP Phi-t'); xlabel('t'); ylabel('Phi(MW)');
+
+figure(4);
+subplot(2,1,1);
+for i = 1:nbus
+    plot(t,Ut{i}(t));hold on;
+end
+title('U-t'); xlabel('t'); ylabel('U(V)');
+
+subplot(2,1,2);
+for i = 1:nbus
+    plot(t,citat{i}(t));hold on;
+end
+title('cita-t'); xlabel('t'); ylabel('cita(degree)');
+
+save('Exp6\HTS+IEHS\Mn.mat', 'Node_M');
+save('Exp6\HTS+IEHS\Hn.mat', 'Node_H');
+save('Exp6\HTS+IEHS\Phin.mat', 'Node_Phi');
+save('Exp6\HTS+IEHS\Tsn.mat', 'Node_Ts');
+save('Exp6\HTS+IEHS\Trn.mat', 'Node_Tr');
+save('Exp6\HTS+IEHS\Mp.mat', 'Pipe_M');
+save('Exp6\HTS+IEHS\Hp.mat', 'Pipe_H');
+save('Exp6\HTS+IEHS\Tsp.mat', 'Pipe_Ts');
+save('Exp6\HTS+IEHS\Trp.mat', 'Pipe_Tr');
+save('Exp6\HTS+IEHS\P_hslack.mat', 'P_hslack');
+save('Exp6\HTS+IEHS\Phi_hslack.mat', 'Phi_hslack');
+save('Exp6\HTS+IEHS\Ut.mat', 'Ut');
+save('Exp6\HTS+IEHS\citat.mat', 'citat');
 
