@@ -14,7 +14,7 @@ scheme_hydraulic = input('Selected Hydraulic Scheme:\n');
 scheme_thermal = input('Selected Thermal Scheme:\n');
 fprintf(' ======================================== \n');
 EPS_contingency_list = 0; t_eps_contingency = 28801;
-HS_contingency_list = 1; t_leak = 3600; x_leak = 3000; d_leak = 0.03; s_leak = pi*d_leak*d_leak/4;
+HS_contingency_list = 2; t_leak = 28801; x_leak = 1000; d_leak = 0.05; s_leak = pi*d_leak*d_leak/4;
 DHSdata;Init_data;
 
 for t = 1:N
@@ -775,3 +775,17 @@ for i = 1:nbus
     plot(t,citat{i}(t));hold on;
 end
 title('cita-t'); xlabel('t'); ylabel('cita(degree)');
+
+save('Exp6\HTS+IEHS\Mn.mat', 'Node_M');
+save('Exp6\HTS+IEHS\Hn.mat', 'Node_H');
+save('Exp6\HTS+IEHS\Phin.mat', 'Node_Phi');
+save('Exp6\HTS+IEHS\Tsn.mat', 'Node_Ts');
+save('Exp6\HTS+IEHS\Trn.mat', 'Node_Tr');
+save('Exp6\HTS+IEHS\Mp.mat', 'Pipe_M');
+save('Exp6\HTS+IEHS\Hp.mat', 'Pipe_H');
+save('Exp6\HTS+IEHS\Tsp.mat', 'Pipe_Ts');
+save('Exp6\HTS+IEHS\Trp.mat', 'Pipe_Tr');
+save('Exp6\HTS+IEHS\P_hslack.mat', 'P_hslack');
+save('Exp6\HTS+IEHS\Phi_hslack.mat', 'Phi_hslack');
+save('Exp6\HTS+IEHS\Ut.mat', 'Ut');
+save('Exp6\HTS+IEHS\citat.mat', 'citat');
