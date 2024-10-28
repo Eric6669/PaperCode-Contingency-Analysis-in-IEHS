@@ -636,7 +636,11 @@ for t = 1:N
         JfhMn8_Mn(1,nnodes) = 1; JfhMn8_Mn(:,ids_connect) = [];
 
         JfhMn8_Hn = zeros(1,nnodes);
-        JfhMn8_Hn(1,nnodes) = -0.5*rho*s_leak*sqrt(2*g)/sqrt(Node_H(nnodes,t+1));
+        if t < t_leak
+            JfhMn8_Hn(1,nnodes) = 0;
+        elseif t >= t_leak
+            JfhMn8_Hn(1,nnodes) = -0.5*rho*s_leak*sqrt(2*g)/sqrt(Node_H(nnodes,t+1));
+        end
         % leak
 
         JfhTns8_Tns = eye(nnodes,nnodes);
