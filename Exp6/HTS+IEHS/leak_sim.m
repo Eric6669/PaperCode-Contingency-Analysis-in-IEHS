@@ -14,7 +14,7 @@ scheme_hydraulic = input('Selected Hydraulic Scheme:\n');
 scheme_thermal = input('Selected Thermal Scheme:\n');
 fprintf(' ======================================== \n');
 EPS_contingency_list = 0; t_eps_contingency = 28801;
-HS_contingency_list = 2; t_leak = 28801; x_leak = 1000; d_leak = 0.05; s_leak = pi*d_leak*d_leak/4;
+HS_contingency_list = 2; t_leak = 28801; x_leak = 1000; d_leak = 0.03; s_leak = pi*d_leak*d_leak/4;
 DHSdata;Init_data;
 
 for t = 1:N
