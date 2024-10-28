@@ -17,7 +17,7 @@ fprintf(' ======================================== \n');
 EPS_contingency_list = 0; t_eps_contingency = 28801;
 HS_contingency_list = 2; t_leak = 28801; x_leak = 1000; d_leak = 0.03; s_leak = pi*d_leak*d_leak/4;
 DHSdata;Init_data;
-
+tic
 for t = 1:N
     %% HSS + DHS
     hydraulic_err = 1; thermal_err = 1;
@@ -189,7 +189,7 @@ for t = 1:N
         % leak
         dfw4Hn = zeros(length(ids_balance_source),1);
         for i = 1:length(ids_balance_source)
-            dfw4Hn(i) = Node_H(ids_balance_source(i),t+1) - (1e-5*Pipe_M{1}(1,t+1)^2 + 1e-2*Pipe_M{1}(1,t+1) + 700);
+            dfw4Hn(i) = Node_H(ids_balance_source(i),t+1) - (1e-5*Pipe_M{1}(1,t+1)^2 + 1e-2*Pipe_M{1}(1,t+1) + 1000);
         end
         fw4 = [dfw4Mn([ids_unbalance_source,ids_load]); dfw4Hn];
 
@@ -619,6 +619,9 @@ for t = 1:N
     P_eslack(t+1) = gen(1,2);
 
 end
+
+elapsedTime = toc; % End timer and get elapsed time
+fprintf('Elapsed time: %.2f seconds\n', elapsedTime);
 
 %% Fig
 t = 2:N+1;
