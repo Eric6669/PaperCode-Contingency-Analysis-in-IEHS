@@ -16,7 +16,8 @@ fprintf(' ======================================== \n');
 EPS_contingency_list = 0; t_eps_contingency = 28801;
 HS_contingency_list = 2; t_leak = 28801; x_leak = 1000; d_leak = 0.03; s_leak = pi*d_leak*d_leak/4;
 DHSdata;Init_data;
-
+% 1000 t_leak = 14401 500 t_leak = 28801  100 t_leak = 144001
+tic
 for t = 1:N
     %% HSS + DHS
     thermal_err = 1;
@@ -728,6 +729,9 @@ for t = 1:N
     Phi_hslack(t+1) = Phi_chp0_hslack;
     P_eslack(t+1) = gen(1,2);
 end
+
+elapsedTime = toc; % End timer and get elapsed time
+fprintf('Elapsed time: %.2f seconds\n', elapsedTime);
 
 %% Fig
 t = 2:N+1;
