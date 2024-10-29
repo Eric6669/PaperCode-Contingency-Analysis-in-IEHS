@@ -8,7 +8,7 @@
 %  */
 
 function mpc = EPSdata
-global EPS_contingency_list t t_eps_contingency; %#ok<NUSED,GVMIS>
+global EPS_contingency_list t t_eps_contingency; %#ok<GVMIS>
 mpc.baseMVA = 100;	
 
 %% bus data																		
