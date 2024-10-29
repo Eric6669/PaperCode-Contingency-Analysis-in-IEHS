@@ -68,3 +68,87 @@ mpc.gen = [
 	9	0	0	40000	-40000	1.05000000000000	100	1	40000	0	0	0	0	0	0	0	0	0
 	10	83.74	0	40000	-40000	1.05000000000000	100	1	40000	0	0	0	0	0	0	0	0	0
 ];	
+
+if (EPS_contingency_list~=0) && (t>=t_eps_contingency)
+	switch EPS_contingency_list
+		case 0 
+			% None
+		case 1
+			mpc.branch(1,:) = [];
+			% 1-11\12\13 island
+			mpc.bus(1,2) = 3;
+			mpc.gen(1,2) = 50;
+		case 2
+			mpc.branch(2,:) = [];
+		case 3
+			mpc.branch(3,:) = [];
+		case 4
+			mpc.branch(4,:) = [];
+			% 9-5\6\7\8 island
+			mpc.bus(1,2) = 3;
+			mpc.gen(1,2) = 50;
+		case 5
+			mpc.branch(5,:) = [];
+			mpc.bus(6,:) = [];
+		case 6
+			mpc.branch(6,:) = [];
+			% 9-7\8 island
+			mpc.bus(1,2) = 3;
+			mpc.gen(1,2) = 50;
+		case 7
+			mpc.branch(7,:) = [];
+			mpc.bus(8,:) = [];
+		case 8
+			mpc.branch(8,:) = [];
+			% 9(CHP1) out
+			mpc.bus(9,:) = [];
+			mpc.bus(1,2) = 3;
+			mpc.gen(2,:) = [];
+		case 9
+			mpc.branch(9,:) = [];
+		case 10
+			mpc.branch(10:12,:) = [];
+			mpc.bus(11:13,:) = [];
+		case 11
+			mpc.branch(11,:) = [];
+			mpc.bus(12,:) = [];	
+		case 12
+			mpc.branch(12,:) = [];
+			mpc.bus(13,:) = [];	
+		case 13
+			mpc.branch(13,:) = [];
+		case 14
+			mpc.branch(14,:) = [];
+		case 15
+			mpc.branch(15,:) = [];
+		case 16
+			mpc.branch(16,:) = [];
+		case 17
+			mpc.branch(17,:) = [];
+			mpc.bus(18,:) = [];	
+		case 18
+			mpc.branch(18,:) = [];
+		case 19
+			mpc.branch(19,:) = [];
+		case 20
+			mpc.branch(20,:) = [];
+		case 21
+			mpc.branch(21,:) = [];
+		case 22
+			keepRows_branch = true(size(mpc.branch, 1), 1);
+			keepRows_branch([1 10 11 12]) = false;
+			mpc.branch = mpc.branch(keepRows_branch, :);
+			% 1(CHP2) out 9(CHP1) slack node
+			mpc.gen(1,:) = [];
+			
+			keepRows_bus = true(size(mpc.bus, 1), 1);
+			keepRows_bus([1 11 12 13]) = false;
+			mpc.bus = mpc.bus(keepRows_bus, :);
+		case 23
+			mpc.bus(10,:) = [];
+			keepRows_branch = true(size(mpc.branch, 1), 1);
+			keepRows_branch([9 13]) = false;
+			mpc.branch = mpc.branch(keepRows_branch, :);
+			mpc.gen(3,:) = [];
+	end
+end
