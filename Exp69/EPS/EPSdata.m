@@ -8,7 +8,7 @@
 %  */
 
 function mpc = EPSdata
-global EPS_contingency_list t t_eps_contingency; %#ok<GVMIS>
+global EPS_contingency_list; %#ok<GVMIS>
 mpc.baseMVA = 100;	
 
 %% bus data																		
@@ -69,7 +69,7 @@ mpc.gen = [
 	10	83.74	0	40000	-40000	1.05000000000000	100	1	40000	0	0	0	0	0	0	0	0	0
 ];	
 
-if (EPS_contingency_list~=0) && (t>=t_eps_contingency)
+if EPS_contingency_list~=0
 	switch EPS_contingency_list
 		case 0 
 			% None
