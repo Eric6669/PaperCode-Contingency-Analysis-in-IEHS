@@ -7,7 +7,7 @@
 %  * @LastEditTime: 2024-10-28 18:58:20
 %  */
 clear;clc;
-global EPS_contingency_list t t_eps_contingency; %#ok<GVMIS>
+global EPS_contingency_list; %#ok<GVMIS>
 EPS_contingency_list = input('EPS Contingency List:');
 t_eps_contingency = 10;
 
