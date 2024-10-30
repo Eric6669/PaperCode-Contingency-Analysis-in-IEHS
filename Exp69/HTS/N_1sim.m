@@ -8,7 +8,7 @@
 %  */
 
 clear;clc;close all; 
-global P_chp0_hslack EPS_contingency_list t_eps_contingency HS_contingency_list x_leak t; %#ok<GVMIS>
+global EPS_contingency_list t_eps_contingency HS_contingency_list x_leak t; %#ok<GVMIS>
 fprintf(' ======================================== \n');
 fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n 4. First-order upwind scheme\n');
 scheme_hydraulic = input('Selected Hydraulic Scheme:\n');
