@@ -17,7 +17,7 @@ N_piece = 0;
 for k =1:npipes
     N_piece = N_piece + M(k);
 end
-% filepath = 'Exp6\HSS+IEHS';
+% filepath = 'Exp69\HSS+IEHS';
 % InitHn = load(fullfile(filepath, 'Hn.mat'));
 % InitMn = load(fullfile(filepath, 'Mn.mat'));
 % InitPhin = load(fullfile(filepath, 'Phin.mat'));
@@ -38,20 +38,22 @@ for k = 1:npipes
     Pipe_H{k} = 1000*ones(M(k)+1,N+1);
 end
 for k = 1:nnodes
-    Node_Ts{k} = InitTsn.Node_Ts{k};
-    Node_Tr{k} = InitTrn.Node_Tr{k};
+    Node_Ts{k} = 80*ones(N+1,1);
+    Node_Tr{k} = 40*ones(N+1,1);
 end
 Node_Ta = 0;
 
-Node_M = InitMn.Node_M;
-Node_H = InitHn.Node_H;
-Node_Phi = InitPhin.Node_Phi;
+Node_M = 100*ones(nnodes,N+1);
+Node_M(ids_connect,:) = 0;
+Node_H = 1000*ones(nnodes,N+1);
+Node_Phi = 20*ones(nnodes,N+1);
+Node_Phi(ids_connect,:) = 0;
 
 Set_Phind = readtable('Leak.xlsx','Sheet','Set_Phind');
 Set_Tsnd = readtable('Leak.xlsx','Sheet','Set_Tsnd');
 Set_Trnd = readtable('Leak.xlsx','Sheet','Set_Trnd');
-Set_Eload = readtable('ELoad.xlsx','Sheet','ELoad');
+% Set_Eload = readtable('ELoad.xlsx','Sheet','ELoad');
 Set_Phind = table2array(Set_Phind);
 Set_Tsnd = table2array(Set_Tsnd);
 Set_Trnd = table2array(Set_Trnd);
-Set_Eload = table2array(Set_Eload);
+% Set_Eload = table2array(Set_Eload);
