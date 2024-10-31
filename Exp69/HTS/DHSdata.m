@@ -117,7 +117,7 @@ node = [
 	34 1 1																																																																																																																																																																																																				
 	35 1 1																																																																																																																																																																																																				
 	36 1 1																																																																																																																																																																																																				
-	37 2 1	% EB																																																																																																																																																																																																			
+	37 2 0	% EB																																																																																																																																																																																																			
 	38 1 1																																																																																																																																																																																																				
 	39 1 2																																																																																																																																																																																																				
 	40 1 2																																																																																																																																																																																																				
@@ -155,10 +155,10 @@ node = [
 
 %% HS contingency
 if HS_contingency_list ~= 0
-    virtual_node = [7 1 2];
+    virtual_node = [70 1 2];
     node = vertcat(node, virtual_node);
-    virtual_pipe1 = [pipe(HS_contingency_list,1) 7 x_leak pipe(HS_contingency_list,4:6)];
-    virtual_pipe2 = [7 pipe(HS_contingency_list,2) pipe(HS_contingency_list,3)-x_leak pipe(HS_contingency_list,4:6)];
+    virtual_pipe1 = [pipe(HS_contingency_list,1) 70 x_leak pipe(HS_contingency_list,4:6)];
+    virtual_pipe2 = [70 pipe(HS_contingency_list,2) pipe(HS_contingency_list,3)-x_leak pipe(HS_contingency_list,4:6)];
     pipe(HS_contingency_list,:) = [];
     pipe = [pipe; virtual_pipe1; virtual_pipe2];
 end
