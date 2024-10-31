@@ -6,7 +6,7 @@
 %  * @LastEditors: Ke Wang
 %  * @LastEditTime: 2024-10-11 15:12:06
 %  */
-global Set_Eload tau; %#ok<GVMIS>
+global tau; %#ok<GVMIS>
 a = 1000;
 tau = 0.5;
 tsim = 3600*2; % total simulation time 6h
