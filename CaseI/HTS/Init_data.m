@@ -26,8 +26,10 @@ end
 %% Variables
 Pipe_Ts = cell(npipes,1);
 Pipe_Tr = cell(npipes,1);
-Pipe_M = cell(npipes,1);
-Pipe_H = cell(npipes,1);
+Pipe_Ms = cell(npipes,1);
+Pipe_Mr = cell(npipes,1);
+Pipe_Hs = cell(npipes,1);
+Pipe_Hr = cell(npipes,1);
 Node_Ts = cell(nnodes,1);
 Node_Tr = cell(nnodes,1);
 for k = 1:npipes
@@ -50,7 +52,8 @@ Node_Ta = 0;
 
 Node_M = 100*ones(nnodes,N+1);
 Node_M(ids_connect,:) = 0;
-Node_H = 1000*ones(nnodes,N+1);
+Node_Hs = 1000*ones(nnodes,N+1);
+Node_Hr = 1000*ones(nnodes,N+1);
 Node_Phi = 20*ones(nnodes,N+1);
 Node_Phi(ids_connect,:) = 0;
 
