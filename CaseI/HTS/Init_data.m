@@ -8,7 +8,7 @@
 %  */
 a = 1000;
 tau = 0.5;
-tsim = 3600*7; % total simulation time 6h
+tsim = 3600*2; % total simulation time 6h
 N = tsim/tau; % 1<=t<=N  N=120
 h = 500; % dx = 250m
 M = round(len./h); % 1<=x<=M
@@ -35,8 +35,10 @@ Node_Tr = cell(nnodes,1);
 for k = 1:npipes
     Pipe_Ts{k} = 80*ones(M(k)+1,N+1);
     Pipe_Tr{k} = 40*ones(M(k)+1,N+1);
-    Pipe_M{k} = 100*ones(M(k)+1,N+1);
-    Pipe_H{k} = 1000*ones(M(k)+1,N+1);
+    Pipe_Ms{k} = 100*ones(M(k)+1,N+1);
+    Pipe_Mr{k} = 100*ones(M(k)+1,N+1);
+    Pipe_Hs{k} = 1000*ones(M(k)+1,N+1);
+    Pipe_Hr{k} = 1000*ones(M(k)+1,N+1);
 end
 for k = 1:nnodes
     % Node_Ts{k} = InitTsn.Node_Ts{k};
