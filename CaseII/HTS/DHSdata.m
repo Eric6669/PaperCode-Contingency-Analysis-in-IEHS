@@ -269,7 +269,8 @@ end
 A=A';  
 Ah = sparse(A(1,:),A(2,:),A(3,:),nnodes,npipes);
 
-
+Ahs = Ah;
+Ahr = Ah;
 
 Aa = full(Ah);
 index_refNode = find(node(:,2) == 0); % reference node
