@@ -14,7 +14,7 @@ fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of c
 scheme = input('Selected Scheme:\n');
 fprintf(' ======================================== \n');
 EPS_contingency_list = 0; t_eps_contingency = 14401;
-HS_contingency_list = 1; t_leak1 = 13201; t_leak2 = 15601; x_leak = 1000; d_leak = 0.05; s_leak = pi*d_leak*d_leak/4;
+HS_contingency_list = 2; t_leak1 = 13201; t_leak2 = 15601; x_leak = 1000; d_leak = 0.05; s_leak = pi*d_leak*d_leak/4;
 DHSdata;Init_data; 
 
 for t = 1:N
@@ -25,7 +25,7 @@ for t = 1:N
         %% Numerical methods parameters
         v = Pipe_M(:,t+1)./s./rho;
         r = C*Pipe_M(:,t+1).*lamda;
-        Kf = 0.005*ones(npipes,1);
+        Kf = 0.0001*ones(npipes,1);
 
         switch scheme
             case 1
@@ -525,10 +525,18 @@ for t = 1:N
             dfhTns8(i) = Node_Ts{ids_source(i)}(t+1) - Set_Tsnd(ceil((tau*t)/(6*60))+1,i); 
         end
         for i = 1:length(ids_load)
-            dfhTnr8(i) = Node_Tr{ids_load(i)}(t+1) - Set_Trnd(ceil((tau*t)/(6*60))+1,i); 
+            if i < length(ids_load)
+                dfhTnr8(i) = Node_Tr{ids_load(i)}(t+1) - Set_Trnd(ceil((tau*t)/(6*60))+1,i); 
+            elseif i == length(ids_load)
+                if t < t_leak1
+                    dfhTnr8(i) = Node_Tr{ids_load(i)}(t+1) - 40;
+                elseif t >= t_leak1
+                    dfhTnr8(i) = Node_Tr{ids_load(i)}(t+1) - 0;
+                end
+            end
         end
         for i = 1:length(ids_balance_source)
-            dfhHn8(i) = Node_H(ids_balance_source(i),t+1) - (1e-5*Pipe_M(1,t+1)^2 + 1e-2*Pipe_M(1,t+1) + 1000);
+            dfhHn8(i) = Node_H(ids_balance_source(i),t+1) - (1e-5*Pipe_M(1,t+1)^2 + 1e-2*Pipe_M(1,t+1) + 30);
         end
 
         fh8 = [dfhphin8([ids_unbalance_source,setdiff(ids_load,7)]); dfhMn8; dfhTns8; dfhTnr8; dfhHn8];
@@ -697,3 +705,5 @@ save('CaseI\IEHS+HSS\Tsn.mat', 'Node_Ts');
 save('CaseI\IEHS+HSS\Trn.mat', 'Node_Tr');
 save('CaseI\IEHS+HSS\P_hslack.mat', 'P_hslack');
 save('CaseI\IEHS+HSS\Phi_hslack.mat', 'Phi_hslack');
+save('CaseI\IEHS+HSS\Ut.mat', 'Ut');
+save('CaseI\IEHS+HSS\citat.mat', 'citat');
