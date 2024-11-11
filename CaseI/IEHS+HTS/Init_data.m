@@ -59,13 +59,12 @@ Node_Hr = 1000*ones(nnodes,N+1);
 Node_Phi = 20*ones(nnodes,N+1);
 Node_Phi(ids_connect,:) = 0;
 
-if HS_contingency_list ~= 0
-    Node_M = 100*ones(nnodes+1,N+1);
-end
-
 Set_Phind = readtable('MySet.xlsx','Sheet','Set_Phind');
 Set_Tsnd = readtable('MySet.xlsx','Sheet','Set_Tsnd');
 Set_Trnd = readtable('MySet.xlsx','Sheet','Set_Trnd');
+% Set_Phind = readtable('Leak.xlsx','Sheet','Set_Phind');
+% Set_Tsnd = readtable('Leak.xlsx','Sheet','Set_Tsnd');
+% Set_Trnd = readtable('Leak.xlsx','Sheet','Set_Trnd');
 Set_Phind = table2array(Set_Phind);
 Set_Tsnd = table2array(Set_Tsnd);
 Set_Trnd = table2array(Set_Trnd);
