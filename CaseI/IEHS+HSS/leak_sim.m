@@ -13,8 +13,8 @@ fprintf(' ======================================== \n');
 fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n 4. First-order upwind scheme\n');
 scheme = input('Selected Scheme:\n');
 fprintf(' ======================================== \n');
-EPS_contingency_list = 0; t_eps_contingency = 28801;
-HS_contingency_list = 1; t_leak1 = 28801; t_leak2 = 28841; x_leak = 1000; d_leak = 0.05; s_leak = pi*d_leak*d_leak/4;
+EPS_contingency_list = 0; t_eps_contingency = 14401;
+HS_contingency_list = 1; t_leak1 = 14401; t_leak2 = 14441; x_leak = 1000; d_leak = 0.05; s_leak = pi*d_leak*d_leak/4;
 DHSdata;Init_data; 
 
 for t = 1:N
