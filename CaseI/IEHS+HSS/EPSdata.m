@@ -7,16 +7,20 @@
 %  * @LastEditTime: 2024-10-11 15:30:48
 %  */
 function mpc = EPSdata
-global EPS_contingency_list t tau t_eps_contingency P_chp0_hslack Set_Eload; %#ok<*GVMIS>
+% global EPS_contingency_list t tau t_eps_contingency P_chp0_hslack Set_Eload; %#ok<*GVMIS>
+global EPS_contingency_list t t_eps_contingency P_chp0_hslack; %#ok<*GVMIS>
 mpc.baseMVA = 100;
 %% bus data																		
 %	bus_i	type	Pd	Qd	Gs	Bs	area	Vm	Va	baseKV	zone	Vmax	Vmin			
 mpc.bus = [
     1	3	0	0	0	0	1	1.05000000000000	0	230	1	1.05000000000000	1
     2	2	0	0	0	0	1	1.05000000000000	0	230	1	1.05000000000000	1
-    3	1	50*Set_Eload(ceil((tau*t)/(6*60))+1,1)	0	0	0	1	1.07000000000000	0	230	1	1.07000000000000	1
-    4	1	50*Set_Eload(ceil((tau*t)/(6*60))+1,1)	0	0	0	1	1	0	230	1	1.04000000000000	0.980000000000000
-    5	1	50*Set_Eload(ceil((tau*t)/(6*60))+1,1)	0	0	0	1	1	0	230	1	1.04000000000000	0.980000000000000
+    % 3	1	50*Set_Eload(ceil((tau*t)/(6*60))+1,1)	0	0	0	1	1.07000000000000	0	230	1	1.07000000000000	1
+    % 4	1	50*Set_Eload(ceil((tau*t)/(6*60))+1,1)	0	0	0	1	1	0	230	1	1.04000000000000	0.980000000000000
+    % 5	1	50*Set_Eload(ceil((tau*t)/(6*60))+1,1)	0	0	0	1	1	0	230	1	1.04000000000000	0.980000000000000
+    3	1	50	0	0	0	1	1.07000000000000	0	230	1	1.07000000000000	1
+    4	1	50	0	0	0	1	1	0	230	1	1.04000000000000	0.980000000000000
+    5	1	50	0	0	0	1	1	0	230	1	1.04000000000000	0.980000000000000
     6	2	0	0	0	0	1	1	0	230	1	1.04000000000000	0.980000000000000
 ];
 
