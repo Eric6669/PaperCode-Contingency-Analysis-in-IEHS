@@ -7,7 +7,7 @@
 %  * @LastEditTime: 2024-10-21 13:36:59
 %  */
 clear;clc;close all;
-global HS_contingency_list EPS_contingency_list P_EB P_CHP2; %#ok<GVMIS>
+global HS_contingency_list EPS_contingency_list P_EB P_CHP2 P_CP; %#ok<GVMIS>
 HS_contingency_list = 0; EPS_contingency_list = 0;
 DHSdata;Init_data;
 fprintf(' ======================================== \n');
@@ -841,6 +841,10 @@ for t = 1:N
             end
         end
 
+        %% CP
+        Eta_CP =  -1e-5*Pipe_Ms{1}(1,t+1)^2 + 0.74e-3*Pipe_Ms{1}(1,t+1) + 0.035;
+        P_CP = (1e-8*Pipe_Ms{1}(1,t+1)^2 - 3.48e-4*Pipe_Ms{1}(1,t+1) + 0.70)/Eta_CP;
+        
         %% CHP2 
         Phi_CHP2 = Node_Phi(1,t+1);
         z2 = 8.1; Pcon2 = 200;
