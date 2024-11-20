@@ -8,13 +8,13 @@
 %  */
 
 function mpc = EPSdata
-global EPS_contingency_list P_EB P_CHP2; %#ok<GVMIS>
+global EPS_contingency_list P_EB P_CHP2 P_CP; %#ok<GVMIS>
 mpc.baseMVA = 100;	
 
 %% bus data																		
 %	bus_i	type	Pd	Qd	Gs	Bs	area	Vm	Va	baseKV	zone	Vmax	Vmin			
 mpc.bus = [  															
-	1	2	0	0	0	0	1	1.05000000000000	0.999999999999999	230	1	1.1	0.9		
+	1	2	P_CP	0	0	0	1	1.05000000000000	0.999999999999999	230	1	1.1	0.9		
 	2	1	25.73	0	0	0	1	1.03281032665893	-0.583647141705036	230	1	1.1	0.9		
 	3	1	13.68	0	0	0	1	1.02234275929398	-1.41712446831302	230	1	1.1	0.9			
 	4	1	29.47	0	0	0	1	1.01587219394564	-2.29546702153801	230	1	1.1	0.9				
