@@ -873,7 +873,7 @@ for t = 1:N
         citat{i}(t+1) = cita(i);
     end
     St{t+1} = S;
-    Pt = [Pt; P_CHP1, P_CHP2, P_G]; 
+    Pt = [Pt; P_CHP1, P_CHP2, P_G, P_EB]; 
     Phit = [Phit; Phi_CHP1_0, Phi_CHP2, Phi_EB];
 
 end
@@ -921,7 +921,7 @@ title('NodeTr-t'); xlabel('t'); ylabel('Tr(C)');
 
 figure(4);
 subplot(2,1,1);
-for i = 1:3
+for i = 1:4
     plot(t,Pt(t,i));hold on;
 end
 title('CHP P-t'); xlabel('t'); ylabel('P(MW)');
