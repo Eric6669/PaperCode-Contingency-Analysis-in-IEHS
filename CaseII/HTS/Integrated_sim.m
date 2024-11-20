@@ -7,6 +7,8 @@
 %  * @LastEditTime: 2024-10-21 13:36:59
 %  */
 clear;clc;close all;
+global HS_contingency_list; %#ok<GVMIS>
+HS_contingency_list = 0;
 DHSdata;Init_data;
 fprintf(' ======================================== \n');
 fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n 4. First-order upwind scheme\n');
@@ -15,11 +17,12 @@ scheme_thermal = input('Selected Thermal Scheme:\n');
 fprintf(' ======================================== \n');
 
 for t = 1:N
+    disp(t);
     %% HTS + DHS
     thermal_err = 1;
     while thermal_err > 1e-3
         %% Numerical methods parameters
-        Kf = 0.005*ones(npipes,1);
+        Kf = 0.01*ones(npipes,1);
         CIS_miu1 = 2*C.*rho.*s.*h.*lamda;
         CIS_miu2 = 2*C.*tau.*lamda;
         CIS_miu3 = tau*h;
@@ -733,6 +736,10 @@ for t = 1:N
         %% fh8
         dfhphin8 = Node_Phi(:,t+1) - Set_Phind(ceil((tau*t)/(6*60))+1,1:nnodes)';
         dfhphin8([ids_balance_source;ids_connect]) = [];
+        % % unbalance source 
+        % dfhphin8(37) =  Node_Phi(37,t+1) - 10.6;
+        % dfhphin8(67) =  Node_Phi(37,t+1) - 7.55;
+        % % unbalance source 
         dfhTns8 = zeros(length(ids_source),1);
         dfhTnr8 = zeros(length(ids_load),1);
         dfhHn8 = zeros(length(ids_balance_source),1);
@@ -744,7 +751,7 @@ for t = 1:N
             dfhTnr8(i) = Node_Tr{ids_load(i)}(t+1) - Set_Trnd(ceil((tau*t)/(6*60))+1,i); 
         end
         for i = 1:length(ids_balance_source)
-            dfhHn8(i) = Node_Hs(ids_balance_source(i),t+1) - (1e-5*Pipe_Ms{1}(1,t+1)^2 + 1e-2*Pipe_Ms{1}(1,t+1) + 1000);
+            dfhHn8(i) = Node_Hs(ids_balance_source(i),t+1) - (-1e-5*Pipe_Ms{1}(1,t+1)^2 - 3e-3*Pipe_Ms{1}(1,t+1) + 100); %(-1e-5*Pipe_Ms{1}(1,t+1)^2 - 3e-3*Pipe_Ms{1}(1,t+1) + 50)
         end
 
         fh8 = [dfhphin8; dfhTns8; dfhTnr8; dfhHn8];
@@ -792,10 +799,15 @@ for t = 1:N
 
         % ids_source differ in cases
         Node_Phi(1,t+1) = Node_Phi(1,t+1) + delta_Node_Phi(1);
-        Node_Phi(ids_load,t+1) = Node_Phi(ids_load,t+1) + delta_Node_Phi(setdiff(1:length(delta_Node_Phi),1));
+        Node_Phi(36,t+1) = Node_Phi(36,t+1) + delta_Node_Phi(10);
+        Node_Phi(66,t+1) = Node_Phi(66,t+1) + delta_Node_Phi(20);
+        Node_Phi(ids_load,t+1) = Node_Phi(ids_load,t+1) + delta_Node_Phi(setdiff(1:length(delta_Node_Phi),[1,10,20]));
 
         Node_M(1,t+1) = Node_M(1,t+1) + delta_Node_M(1);
-        Node_M(ids_load,t+1) = Node_M(ids_load,t+1) + delta_Node_M(setdiff(1:length(delta_Node_M),1));
+        Node_M(36,t+1) = Node_M(36,t+1) + delta_Node_M(10);
+        Node_M(66,t+1) = Node_M(66,t+1) + delta_Node_M(20);
+        Node_M(ids_load,t+1) = Node_M(ids_load,t+1) + delta_Node_M(setdiff(1:length(delta_Node_M),[1,10,20]));
+
 
         for k = 1:nnodes
             Node_Ts{k}(t+1) = Node_Ts{k}(t+1) + delta_Node_Ts(k);
@@ -822,27 +834,34 @@ for t = 1:N
 end
 
 %% Fig
-t = 2:N+1;
+t = 3602:N+1;
 figure(1);
-subplot(3,1,1);
+subplot(2,1,1);
 for i = 1:nnodes
     plot(t,Node_M(i,t));hold on;
 end
 title('NodeM-t'); xlabel('t'); ylabel('M(kg/s)');
 
-subplot(3,1,2);
+subplot(2,1,2);
+for i = 1:nnodes
+    plot(t,Node_Phi(i,t));hold on;
+end
+title('NodePhi-t'); xlabel('t'); ylabel('Phi(MW)');
+
+figure(2);
+subplot(2,1,1);
 for i = 1:nnodes
     plot(t,Node_Hs(i,t));hold on;
 end
 title('NodeHs-t'); xlabel('t'); ylabel('H(m)');
 
-subplot(3,1,3);
+subplot(2,1,2);
 for i = 1:nnodes
     plot(t,Node_Hr(i,t));hold on;
 end
 title('NodeHr-t'); xlabel('t'); ylabel('H(m)');
 
-figure(2);
+figure(3);
 subplot(2,1,1);
 for i = 1:nnodes
     plot(t,Node_Ts{i}(t));hold on;

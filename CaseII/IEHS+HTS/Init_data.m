@@ -8,7 +8,7 @@
 %  */
 a = 1000;
 tau = 0.5;
-tsim = 3600*2; % total simulation time 6h
+tsim = 3600*2+750; % total simulation time 6h
 N = tsim/tau; % 1<=t<=N  N=120
 h = 500; % dx = 250m
 M = round(len./h); % 1<=x<=M
@@ -33,8 +33,8 @@ Pipe_Hr = cell(npipes,1);
 Node_Ts = cell(nnodes,1);
 Node_Tr = cell(nnodes,1);
 for k = 1:npipes
-    Pipe_Ts{k} = 80*ones(M(k)+1,N+1);
-    Pipe_Tr{k} = 40*ones(M(k)+1,N+1);
+    Pipe_Ts{k} = 79.7*ones(M(k)+1,N+1);
+    Pipe_Tr{k} = 39.96*ones(M(k)+1,N+1);
     Pipe_Ms{k} = 100*ones(M(k)+1,N+1);
     Pipe_Mr{k} = 100*ones(M(k)+1,N+1);
     Pipe_Hs{k} = 100*ones(M(k)+1,N+1);
@@ -43,8 +43,8 @@ end
 for k = 1:nnodes
     % Node_Ts{k} = InitTsn.Node_Ts{k};
     % Node_Tr{k} = InitTrn.Node_Tr{k};
-    Node_Ts{k} = 80*ones(N+1,1);
-    Node_Tr{k} = 40*ones(N+1,1);
+    Node_Ts{k} = 79.7*ones(N+1,1);
+    Node_Tr{k} = 39.96*ones(N+1,1);
 end
 Node_Ta = 0;
 
@@ -67,3 +67,6 @@ Set_Trnd = readtable('MySet.xlsx','Sheet','Set_Trnd');
 Set_Phind = table2array(Set_Phind);
 Set_Tsnd = table2array(Set_Tsnd);
 Set_Trnd = table2array(Set_Trnd);
+
+Pt = [0,0,0];
+Phit = [0,0,0];

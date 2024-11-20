@@ -654,3 +654,4 @@ save('CaseII\HSS\Hn.mat', 'Node_H');
 save('CaseII\HSS\Phin.mat', 'Node_Phi');
 save('CaseII\HSS\Tsn.mat', 'Node_Ts');
 save('CaseII\HSS\Trn.mat', 'Node_Tr');
+save('CaseII\HSS\Mp.mat', 'Pipe_M');

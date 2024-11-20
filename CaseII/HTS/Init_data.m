@@ -8,7 +8,7 @@
 %  */
 a = 1000;
 tau = 0.5;
-tsim = 3600*2; % total simulation time 6h
+tsim = 3600*2.5; % total simulation time 6h
 N = tsim/tau; % 1<=t<=N  N=120
 h = 500; % dx = 250m
 M = round(len./h); % 1<=x<=M
@@ -16,7 +16,7 @@ N_piece = 0;
 for k =1:npipes
     N_piece = N_piece + M(k);
 end
-% filepath = 'Exp6\HSS+DHS';
+% filepath = 'CaseII\HSS';
 % InitHn = load(fullfile(filepath, 'Hn.mat'));
 % InitMn = load(fullfile(filepath, 'Mn.mat'));
 % InitPhin = load(fullfile(filepath, 'Phin.mat'));
@@ -37,8 +37,8 @@ for k = 1:npipes
     Pipe_Tr{k} = 40*ones(M(k)+1,N+1);
     Pipe_Ms{k} = 100*ones(M(k)+1,N+1);
     Pipe_Mr{k} = 100*ones(M(k)+1,N+1);
-    Pipe_Hs{k} = 1000*ones(M(k)+1,N+1);
-    Pipe_Hr{k} = 1000*ones(M(k)+1,N+1);
+    Pipe_Hs{k} = 100*ones(M(k)+1,N+1);
+    Pipe_Hr{k} = 100*ones(M(k)+1,N+1);
 end
 for k = 1:nnodes
     % Node_Ts{k} = InitTsn.Node_Ts{k};
@@ -49,19 +49,17 @@ end
 Node_Ta = 0;
 
 % Node_M = InitMn.Node_M;
-% Node_H = InitHn.Node_H;
+% Node_Hs = InitHn.Node_H;
+% Node_Hr = InitHn.Node_H;
 % Node_Phi = InitPhin.Node_Phi;
 
 Node_M = 100*ones(nnodes,N+1);
 Node_M(ids_connect,:) = 0;
-Node_Hs = 1000*ones(nnodes,N+1);
-Node_Hr = 1000*ones(nnodes,N+1);
-Node_Phi = 20*ones(nnodes,N+1);
+Node_Hs = 100*ones(nnodes,N+1);
+Node_Hr = 100*ones(nnodes,N+1);
+Node_Phi = 200*ones(nnodes,N+1);
 Node_Phi(ids_connect,:) = 0;
 
-if HS_contingency_list ~= 0
-    Node_M = 100*ones(nnodes+1,N+1);
-end
 
 Set_Phind = readtable('MySet.xlsx','Sheet','Set_Phind');
 Set_Tsnd = readtable('MySet.xlsx','Sheet','Set_Tsnd');
