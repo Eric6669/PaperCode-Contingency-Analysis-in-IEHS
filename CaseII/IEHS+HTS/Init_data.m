@@ -8,7 +8,7 @@
 %  */
 a = 1000;
 tau = 0.5;
-tsim = 200+750; % total simulation time 6h
+tsim = 300+3600*2; % total simulation time 6h
 N = tsim/tau; % 1<=t<=N  N=120
 h = 500; % dx = 250m
 M = round(len./h); % 1<=x<=M
