@@ -745,8 +745,10 @@ for t = 1:N
             %% fh8
             dfhphin8 = Node_Phi(:,t+1) - Set_Phind(ceil((tau*t)/(6*60))+1,1:nnodes)';
             % unbalance source 
-            dfhphin8(36) =  Node_Phi(36,t+1) - Phi_EB;
-            dfhphin8(66) =  Node_Phi(66,t+1) - Phi_CHP1_0;
+            % dfhphin8(36) =  Node_Phi(36,t+1) - Phi_EB;
+            % dfhphin8(66) =  Node_Phi(66,t+1) - Phi_CHP1_0;
+            dfhphin8(37) =  Node_Phi(37,t+1) - Phi_EB;
+            dfhphin8(67) =  Node_Phi(67,t+1) - Phi_CHP1_0;
             % unbalance source 
             dfhphin8([ids_balance_source;ids_connect]) = [];
             dfhTns8 = zeros(length(ids_source),1);
@@ -807,15 +809,25 @@ for t = 1:N
             delta_Pipe_Hr = dX_thermal(5*nnodes+nsources+nloads+5*N_piece+5*npipes-nconnects+1:5*nnodes+nsources+nloads+6*N_piece+6*npipes-nconnects);
 
             % ids_source differ in cases
+            % Node_Phi(1,t+1) = Node_Phi(1,t+1) + delta_Node_Phi(1);
+            % Node_Phi(36,t+1) = Node_Phi(36,t+1) + delta_Node_Phi(10);
+            % Node_Phi(66,t+1) = Node_Phi(66,t+1) + delta_Node_Phi(20);
+            % Node_Phi(ids_load,t+1) = Node_Phi(ids_load,t+1) + delta_Node_Phi(setdiff(1:length(delta_Node_Phi),[1,10,20]));
+
+            % Node_M(1,t+1) = Node_M(1,t+1) + delta_Node_M(1);
+            % Node_M(36,t+1) = Node_M(36,t+1) + delta_Node_M(10);
+            % Node_M(66,t+1) = Node_M(66,t+1) + delta_Node_M(20);
+            % Node_M(ids_load,t+1) = Node_M(ids_load,t+1) + delta_Node_M(setdiff(1:length(delta_Node_M),[1,10,20]));
+
             Node_Phi(1,t+1) = Node_Phi(1,t+1) + delta_Node_Phi(1);
-            Node_Phi(36,t+1) = Node_Phi(36,t+1) + delta_Node_Phi(10);
-            Node_Phi(66,t+1) = Node_Phi(66,t+1) + delta_Node_Phi(20);
-            Node_Phi(ids_load,t+1) = Node_Phi(ids_load,t+1) + delta_Node_Phi(setdiff(1:length(delta_Node_Phi),[1,10,20]));
+            Node_Phi(37,t+1) = Node_Phi(37,t+1) + delta_Node_Phi(11);
+            Node_Phi(67,t+1) = Node_Phi(67,t+1) + delta_Node_Phi(21);
+            Node_Phi(ids_load,t+1) = Node_Phi(ids_load,t+1) + delta_Node_Phi(setdiff(1:length(delta_Node_Phi),[1,11,21]));
 
             Node_M(1,t+1) = Node_M(1,t+1) + delta_Node_M(1);
-            Node_M(36,t+1) = Node_M(36,t+1) + delta_Node_M(10);
-            Node_M(66,t+1) = Node_M(66,t+1) + delta_Node_M(20);
-            Node_M(ids_load,t+1) = Node_M(ids_load,t+1) + delta_Node_M(setdiff(1:length(delta_Node_M),[1,10,20]));
+            Node_M(37,t+1) = Node_M(37,t+1) + delta_Node_M(11);
+            Node_M(67,t+1) = Node_M(67,t+1) + delta_Node_M(21);
+            Node_M(ids_load,t+1) = Node_M(ids_load,t+1) + delta_Node_M(setdiff(1:length(delta_Node_M),[1,11,21]));
 
 
             for k = 1:nnodes

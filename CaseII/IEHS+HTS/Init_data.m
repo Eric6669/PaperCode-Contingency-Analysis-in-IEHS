@@ -61,9 +61,12 @@ Node_Phi = 200*ones(nnodes,N+1);
 Node_Phi(ids_connect,:) = 0;
 
 
-Set_Phind = readtable('MySet.xlsx','Sheet','Set_Phind');
-Set_Tsnd = readtable('MySet.xlsx','Sheet','Set_Tsnd');
-Set_Trnd = readtable('MySet.xlsx','Sheet','Set_Trnd');
+% Set_Phind = readtable('MySet.xlsx','Sheet','Set_Phind');
+% Set_Tsnd = readtable('MySet.xlsx','Sheet','Set_Tsnd');
+% Set_Trnd = readtable('MySet.xlsx','Sheet','Set_Trnd');
+Set_Phind = readtable('MySet_full.xlsx','Sheet','Set_Phind');
+Set_Tsnd = readtable('MySet_full.xlsx','Sheet','Set_Tsnd');
+Set_Trnd = readtable('MySet_full.xlsx','Sheet','Set_Trnd');
 Set_Phind = table2array(Set_Phind);
 Set_Tsnd = table2array(Set_Tsnd);
 Set_Trnd = table2array(Set_Trnd);
