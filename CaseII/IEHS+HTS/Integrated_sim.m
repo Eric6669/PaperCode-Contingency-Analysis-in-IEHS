@@ -898,7 +898,6 @@ for i = 1:nnodes
     plot(t,Node_M(i,t));hold on;
 end
 title('NodeM-t'); xlabel('t'); ylabel('M(kg/s)');
-
 subplot(2,1,2);
 for i = 1:nnodes
     plot(t,Node_Phi(i,t));hold on;
@@ -936,13 +935,14 @@ subplot(2,1,1);
 for i = 1:4
     plot(t,Pt(t,i));hold on;
 end
-title('CHP P-t'); xlabel('t'); ylabel('P(MW)');
+title('CHP P-t'); xlabel('t'); ylabel('P(MW)');legend('P_CHP1', 'P_CHP2', 'P_G', 'P_EB');
+
 
 subplot(2,1,2);
 for i = 1:3
     plot(t,Phit(t,i));hold on;
 end
-title('CHP Phi-t'); xlabel('t'); ylabel('Phi(MW)');
+title('CHP Phi-t'); xlabel('t'); ylabel('Phi(MW)');legend('Phi_CHP1', 'Phi_CHP2', 'Phi_EB');
 
 figure(5);
 subplot(2,1,1);
