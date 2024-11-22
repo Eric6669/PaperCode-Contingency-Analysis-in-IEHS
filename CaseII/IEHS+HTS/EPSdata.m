@@ -150,5 +150,12 @@ if EPS_contingency_list~=0 && t >= t_eps_contingency
 			keepRows_branch([9 13]) = false;
 			mpc.branch = mpc.branch(keepRows_branch, :);
 			mpc.gen(3,:) = [];
+		case 24 
+			% G outage
+			if t < 5401 % 5401
+				mpc.gen(3,2) = 153.74-153.74*(t-t_eps_contingency)/(5401-t_eps_contingency);
+			elseif t >= 5401
+				mpc.gen(3,2) = 0;
+			end
 	end
 end
