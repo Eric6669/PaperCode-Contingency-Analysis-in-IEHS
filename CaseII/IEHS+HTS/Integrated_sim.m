@@ -762,7 +762,7 @@ for t = 1:N
                 dfhTnr8(i) = Node_Tr{ids_load(i)}(t+1) - Set_Trnd(ceil((tau*t)/(6*60))+1,i); 
             end
             for i = 1:length(ids_balance_source)
-                dfhHn8(i) = Node_Hs(ids_balance_source(i),t+1) - (-1e-5*Pipe_Ms{1}(1,t+1)^2 - 3e-3*Pipe_Ms{1}(1,t+1) + 100); %(-1e-5*Pipe_Ms{1}(1,t+1)^2 - 3e-3*Pipe_Ms{1}(1,t+1) + 50)
+                dfhHn8(i) = Node_Hs(ids_balance_source(i),t+1) - (-1e-5*Pipe_Ms{1}(1,t+1)^2 - 3e-3*Pipe_Ms{1}(1,t+1) + 100);
             end
 
             fh8 = [dfhphin8; dfhTns8; dfhTnr8; dfhHn8];
