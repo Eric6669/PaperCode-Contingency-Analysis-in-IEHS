@@ -323,7 +323,7 @@ end
 len = pipe(:,3);
 D = pipe(:,4);
 rough = pipe(:,5);
-lamda = pipe(:,6); 
+lamda = ones(npipes,1)./pipe(:,6); 
 % lamda = 0.2*ones(npipes,1);
 s = pi*D.*D/4; % area of cross-section of pipe   
 
