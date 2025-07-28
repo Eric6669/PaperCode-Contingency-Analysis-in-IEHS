@@ -14,41 +14,44 @@ However, current studies assume *steady hydraulics* and focus on the malfunction
 
 ### Case
 
-* 1 Case I ()
+* 1 Case I (DHS-6nods + EPS-6buses)
 
-![Case I](Case_Fig/CaseI.png "Magic Gardens")
+![Case I](Case_Fig/CaseI.png "Case I")
 
-* 2 Case II ()
+* 2 Case II (DHS-69nods + EPS-19buses)
 
-![这是图片](/assets/img/philly-magic-garden.jpg "Magic Gardens")
+![Case II](Case_Fig/CaseII.png "Case II")
 
 * 3 Case III ()
 
-![这是图片](/assets/img/philly-magic-garden.jpg "Magic Gardens")
+![Case III](Case_Fig/CaseIII.png "Case III")
 
 ### Architecture
 ```
 Code
-├── Readme.md
-├── app
-├── config
-│   ├── default.json
-│   ├── dev.json                // 开发环境
-│   ├── experiment.json         // 实验
-│   └── test.json
-├── data
-├── doc                         // 文档
-├── environment
-├── gulpfile.js
-├── locales
-├── logger-service.js           // 启动日志配置
-├── node_modules
-├── package.json
-├── app-service.js              // 启动应用配置
-├── static                      // web静态资源加载
-│   └── initjson
-│       └── config.js         // 提供给前端的配置
-├── test
+├── LICENSE
+├── .gitattributes
+├── README.md
+├── Case_Fig
+│   ├── CaseI.png
+│   ├── CaseII.png                      
+│   └── CaseIII.png            
+├── Case I   
+│   ├── HTS
+│   ├── IEHS+HSS                  
+│   └── IEHS+HTS
+├── Case II
+│   ├── HSS
+│   ├── HTS                  
+│   └── IEHS+HTS
+├── Case III 
+│   ├── HSS
+│   ├── IEHS+HSS                  
+│   └── IEHS+HTS            
+├── Case III 
+│   ├── HSS
+│   ├── IEHS+HSS                  
+│   └── IEHS+HTS  
 ├── test-service.js
 └── tools
 ```
