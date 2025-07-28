@@ -4,7 +4,6 @@
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) 
 ![MATLAB](https://img.shields.io/badge/MATLAB-2022b+-red.svg)
-![MATLAB](https://img.shields.io/badge/any_text-you_like-blue)
 
 </div>
 
@@ -17,7 +16,7 @@ However, current studies assume *steady hydraulics* and focus on the malfunction
 
 * 1 Case I ()
 
-![这是图片](/assets/img/philly-magic-garden.jpg "Magic Gardens")
+![Case I](Case_Fig/CaseI.png "Magic Gardens")
 
 * 2 Case II ()
 
