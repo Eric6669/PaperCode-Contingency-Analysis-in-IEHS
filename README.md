@@ -1,6 +1,4 @@
-<p align="center">
 # Contingency-Analysis-in-IEHS
-</p>
 
 <div align="center">
 
@@ -28,7 +26,11 @@ However, current studies assume steady hydraulics and focus on the malfunctions 
 
 ## Case Studies
 
-* 1 Case I
+The topologies of IEHS in Case I-II are shown in Fig.1 and Fig.2. <br>
+The DHS of Case III is shown in Fig.3. <br>
+The detailed information can be found in [Hydraulic-Transients-and-Thermal-Dynamics-Embedded-Contingency-Analysis-of-IEHS](https://github.com/Eric6669/Hydraulic-Transients-and-Thermal-Dynamics-Embedded-Contingency-Analysis-of-IEHS)
+
+* 1. Case I
 
 <div align="center">
     <img src="Case_Fig/CaseI.png" alt="Case I" width="350" height="250">
@@ -36,7 +38,7 @@ However, current studies assume steady hydraulics and focus on the malfunctions 
     <em>Fig 1. 6-nodes DHS & 6-buses EPS</em>
 </div>
 
-* 2 Case II (DHS-69nods + EPS-19buses)
+* 2. Case II
 
 <div align="center">
     <img src="Case_Fig/CaseII.png" alt="Case II" width="500" height="300">
@@ -44,7 +46,7 @@ However, current studies assume steady hydraulics and focus on the malfunctions 
     <em>Fig 2. 69-nodes DHS & 19-buses EPS</em>
 </div>
 
-* 3 Case III (DHS-228nodes + EPS-118buses)
+* 3. Case III
 
 <div align="center">
     <img src="Case_Fig/CaseIII.png" alt="Case II" width="500" height="700">
@@ -52,7 +54,8 @@ However, current studies assume steady hydraulics and focus on the malfunctions 
     <em>Fig 2. 228-nodes DHS & 118-buses EPS</em>
 </div>
 
-### Architecture
+## Architecture
+
 ```
 Code
 ├── LICENSE
@@ -78,8 +81,8 @@ Code
 │   ├── HSS
 │   ├── IEHS+HSS                  
 │   └── IEHS+HTS  
-├── test-service.js
-└── tools
+├── are.m
+└── minmax_normalize.m
 ```
 
 Loading...
