@@ -16,15 +16,21 @@ However, current studies assume *steady hydraulics* and focus on the malfunction
 
 * 1 Case I (DHS-6nods + EPS-6buses)
 
+<div align="center">
 ![Case I](Case_Fig/CaseI.png "Case I")
+</div>
 
 * 2 Case II (DHS-69nods + EPS-19buses)
 
+<div align="center">
 ![Case II](Case_Fig/CaseII.png "Case II")
+</div>
 
-* 3 Case III ()
+* 3 Case III (DHS-228nodes + EPS-118buses)
 
+<div align="center">
 ![Case III](Case_Fig/CaseIII.png "Case III")
+</div>
 
 ### Architecture
 ```
