@@ -25,7 +25,7 @@ Thus, this paper proposes a combined **hydraulic transients** and **thermal dyna
 * 2 Case II (DHS-69nods + EPS-19buses)
 
 <div align="center">
-    <img src="Case_Fig/CaseII.png" alt="Case II" width="609" height="341">
+    <img src="Case_Fig/CaseII.png" alt="Case II" width="550" height="300">
     <br>
     <em>Fig 2. 69-nodes DHS & 19-buses EPS</em>
 </div>
