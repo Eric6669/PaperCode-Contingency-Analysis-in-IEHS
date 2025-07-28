@@ -14,19 +14,22 @@ fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of c
 scheme = input('Selected Scheme:\n');
 fprintf(' ======================================== \n');
 EPS_contingency_list = 0; t_eps_contingency = 14401;
-HS_contingency_list = 2; t_leak1 = 13201; t_leak2 = 15601; x_leak = 1000; d_leak = 0.05; s_leak = pi*d_leak*d_leak/4;
+% HS_contingency_list = 1; t_leak1 = 14341; t_leak2 = 14461; x_leak = 1000; d_leak = 0.065; s_leak = pi*d_leak*d_leak/4;
+HS_contingency_list = 1; t_leak1 = 13801; t_leak2 = 15001; x_leak = 1000; d_leak = 0.065; s_leak = pi*d_leak*d_leak/4;
 DHSdata;Init_data; 
 
 for t = 1:N
     tic
     %% HSS + DHS
     thermal_err = 1;
-    while thermal_err>1e-3
+    while thermal_err> 1e-3
         %% Numerical methods parameters
         v = Pipe_M(:,t+1)./s./rho;
         r = C*Pipe_M(:,t+1).*lamda;
-        Kf = 0.0001*ones(npipes,1);
-
+        factor = 0.008*ones(npipes,1);
+        Kf = factor.*len./D./s./s/2/g/rho/rho;
+        % Kf = [0.0001 0.0015 0.0015 0.0015 0.0001 0.0001]';
+        
         switch scheme
             case 1
                 % EIS
@@ -159,10 +162,18 @@ for t = 1:N
         %% fh2
         dfhs2 = cell(npipes,1); dfhr2 = cell(npipes,1);
         for k = 1:npipes
-            node2pipe = find(Ah(:,k) == -1); % supply
-            pipe2node = find(Ah(:,k) == 1); % return
-            dfhs2{k} = Pipe_Ts{k}(1,t+1) - Node_Ts{node2pipe}(t+1); % supply
-            dfhr2{k} = Pipe_Tr{k}(1,t+1) - Node_Tr{pipe2node}(t+1); % return
+            if k == npipes-1
+                node2pipe = find(Ah(:,k) == -1); % supply
+                pipe2node = find(Ah(:,k) == 1); % return
+                dfhs2{k} = Pipe_Ts{k}(1,t+1) - Node_Ts{node2pipe}(t+1); % supply
+                % dfhr2{k} = Pipe_Tr{k}(1,t+1) - Pipe_Tr{npipes}(end,t+1); % return
+                dfhr2{k} = Pipe_Tr{k}(1,t+1) - (Node_M(nnodes,t+1)*Node_Tr{nnodes}(t+1) + Pipe_M(npipes,t+1)*Pipe_Tr{npipes}(end,t+1))/(Node_M(nnodes,t+1) + Pipe_M(npipes,t+1)); % return
+            else
+                node2pipe = find(Ah(:,k) == -1); % supply
+                pipe2node = find(Ah(:,k) == 1); % return
+                dfhs2{k} = Pipe_Ts{k}(1,t+1) - Node_Ts{node2pipe}(t+1); % supply
+                dfhr2{k} = Pipe_Tr{k}(1,t+1) - Node_Tr{pipe2node}(t+1); % return
+            end
         end
         fhs2 = vertcat(dfhs2{:}); fhr2 = vertcat(dfhr2{:});
         fh2 = [fhs2;fhr2];
@@ -184,12 +195,23 @@ for t = 1:N
         end
         
         for k = 1:npipes
-            node2pipe = find(Ah(:,k) == -1); % supply
-            pipe2node = find(Ah(:,k) == 1); % return
-            Pipe_Jfhs2Ts{k}(1) = 1;
-            Pipe_Jfhr2Tr{k}(1) = 1;
-            Pipe_Jfhs2Tns{k}(node2pipe) = -1;
-            Pipe_Jfhr2Tnr{k}(pipe2node) = -1;
+            if k == npipes-1
+                node2pipe = find(Ah(:,k) == -1); % supply
+                pipe2node = find(Ah(:,k) == 1); % return
+                Pipe_Jfhs2Ts{k}(1) = 1;
+                Pipe_Jfhr2Tr{k}(1) = 1;
+                Pipe_Jfhs2Tns{k}(node2pipe) = -1;
+                % Pipe_Jfhr2Tr{npipes}(end) = -1;
+                Pipe_Jfhr2Tnr{k}(pipe2node) = -Node_M(nnodes,t+1)/(Node_M(nnodes,t+1)+Pipe_M(npipes,t+1));
+                Pipe_Jfhr2Tr{npipes}(end) = -Pipe_M(npipes,t+1)/(Node_M(nnodes,t+1)+Pipe_M(npipes,t+1));
+            else
+                node2pipe = find(Ah(:,k) == -1); % supply
+                pipe2node = find(Ah(:,k) == 1); % return
+                Pipe_Jfhs2Ts{k}(1) = 1;
+                Pipe_Jfhr2Tr{k}(1) = 1;
+                Pipe_Jfhs2Tns{k}(node2pipe) = -1;
+                Pipe_Jfhr2Tnr{k}(pipe2node) = -1;
+            end
         end 
 
         Jfhs2Tns = vertcat(Pipe_Jfhs2Tns{:}); Jfhr2Tns = vertcat(Pipe_Jfhr2Tns{:}); Jfh2Tns = [Jfhs2Tns;Jfhr2Tns];
@@ -536,7 +558,7 @@ for t = 1:N
             end
         end
         for i = 1:length(ids_balance_source)
-            dfhHn8(i) = Node_H(ids_balance_source(i),t+1) - (1e-5*Pipe_M(1,t+1)^2 + 1e-2*Pipe_M(1,t+1) + 30);
+            dfhHn8(i) = Node_H(ids_balance_source(i),t+1) - (-1e-5*Pipe_M(1,t+1)^2 - 3e-3*Pipe_M(1,t+1) + 50);
         end
 
         fh8 = [dfhphin8([ids_unbalance_source,setdiff(ids_load,7)]); dfhMn8; dfhTns8; dfhTnr8; dfhHn8];
@@ -671,7 +693,7 @@ end
 title('NodeTs-t'); xlabel('t'); ylabel('Ts(C)');
 
 subplot(2,1,2);
-for i = 1:nnodes
+for i = 1:nnodes-1
     plot(t,Node_Tr{i}(t));hold on;
 end
 title('NodeTr-t'); xlabel('t'); ylabel('Tr(C)');
@@ -707,3 +729,4 @@ save('CaseI\IEHS+HSS\P_hslack.mat', 'P_hslack');
 save('CaseI\IEHS+HSS\Phi_hslack.mat', 'Phi_hslack');
 save('CaseI\IEHS+HSS\Ut.mat', 'Ut');
 save('CaseI\IEHS+HSS\citat.mat', 'citat');
+save('CaseI\IEHS+HSS\Mp.mat', 'Pipe_M');
