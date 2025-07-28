@@ -51,7 +51,7 @@ The detailed information can be found in [Hydraulic-Transients-and-Thermal-Dynam
 <div align="center">
     <img src="Case_Fig/CaseIII.png" alt="Case II" width="500" height="700">
     <br>
-    <em>Fig 2. 228-nodes DHS & 118-buses EPS</em>
+    <em>Fig 3. 228-nodes DHS & 118-buses EPS</em>
 </div>
 
 ## Architecture
