@@ -8,7 +8,7 @@
 %  */
 
 function mpc = EPSdata
-global EPS_contingency_list P_EB P_CHP2 P_CP t t_eps_contingency; %#ok<GVMIS>
+global EPS_contingency_list P_EB P_CHP2 P_CP t t_eps_contingency t_cc_contingency1 t_cc_contingency2 CC_contingency_list; %#ok<GVMIS>
 mpc.baseMVA = 100;	
 
 %% bus data																		
@@ -152,10 +152,18 @@ if EPS_contingency_list~=0 && t >= t_eps_contingency
 			mpc.gen(3,:) = [];
 		case 24 
 			% G outage
-			if t < 5401 % 5401
+			if t < 5401 % 5401 4200 1200
 				mpc.gen(3,2) = 153.74-153.74*(t-t_eps_contingency)/(5401-t_eps_contingency);
 			elseif t >= 5401
 				mpc.gen(3,2) = 0;
 			end
+	end
+end
+
+if (CC_contingency_list==0) && (t >= t_cc_contingency1)
+	if t < t_cc_contingency2
+		mpc.bus(10,3) = P_EB - P_EB*(t-t_cc_contingency1)/(t_cc_contingency2-t_cc_contingency1);
+	elseif t >= t_cc_contingency2
+		mpc.bus(10,3) = 0;
 	end
 end
