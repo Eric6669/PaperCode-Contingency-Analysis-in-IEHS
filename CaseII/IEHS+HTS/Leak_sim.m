@@ -8,17 +8,19 @@
 %  */
 
 clear;clc;close all;
-global HS_contingency_list EPS_contingency_list P_EB P_CHP2 P_CP; %#ok<GVMIS>
-HS_contingency_list = 0; EPS_contingency_list = 0;
+global HS_contingency_list EPS_contingency_list P_EB P_CHP2 P_CP x_leak t; %#ok<GVMIS>
+EPS_contingency_list = 0; 
+% HS_contingency_list = 3; t_leak1 = 4201; t_leak2 = 4221; x_leak = 1000; d_leak = 0.066; s_leak = pi*d_leak*d_leak/4;
+HS_contingency_list = 56; t_leak1 = 602; t_leak2 = 622; x_leak = 200; d_leak = 0.08; s_leak = pi*d_leak*d_leak/4;
 DHSdata;Init_data;
 fprintf(' ======================================== \n');
 fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n 4. First-order upwind scheme\n');
-scheme_hydraulic = input('Selected Hydraulic Scheme:\n');
+scheme_hydraulic = input('Selected Hydrau lic Scheme:\n');
 scheme_thermal = input('Selected Thermal Scheme:\n');
 fprintf(' ======================================== \n');
 
 %% CHP1
-Phi_CHP1_0 = 75.58; Cm1 = 1.3;
+Phi_CHP1_0 = 95.58; Cm1 = 1.3;
 
 %% EB
 P_EB = 83.74; Cm3 = 0.8;
@@ -34,19 +36,19 @@ Mrfeedback = ones(npipes,1);
 for t = 1:N
     disp(t);
     Phi_CHP1_err = 1;
-    while Phi_CHP1_err > 1e-3
+    while Phi_CHP1_err > 1e-4
         %% HTS + DHS
         for k = 1:npipes
-            if all(Pipe_Ms{k}(:, t) < 0) && all(Pipe_Ms{k}(:, t-1) < 0) && t > t_eps_contingency
+            if all(Pipe_Ms{k}(:, t) < 0) && all(Pipe_Ms{k}(:, t-1) < 0) && t > t_leak1
                 Msfeedback(k,1) = sign(mean(Pipe_Ms{k}(:,t)));Mrfeedback(k,1) = Msfeedback(k,1);
                 Flags_reverse(k) = Flags_reverse(k) +1;
             end
-            % if all(Pipe_Mr{k}(:, t) < 0) && all(Pipe_Mr{k}(:, t-1) < 0) && t > t_eps_contingency
+            % if all(Pipe_Mr{k}(:, t) < 0) && all(Pipe_Mr{k}(:, t-1) < 0) && t > t_leak1
             %     Mrfeedback(k,1) = sign(mean(Pipe_Mr{k}(:,t)));Msfeedback(k,1) = Mrfeedback(k,1);
             %     Flagr_reverse(k) = Flagr_reverse(k) +1;
             % end
 
-            if Flags_reverse(k) == 2 || Flagr_reverse(k) == 2
+            if Flags_reverse(k) == 3 || Flagr_reverse(k) == 3
                 Ahs = Ahs.*repmat(Msfeedback',nnodes,1);
                 Ahr = Ahr.*repmat(Mrfeedback',nnodes,1);
                 Pipe_Mr{k}(:,t) = abs(Pipe_Mr{k}(:,t));
@@ -181,10 +183,17 @@ for t = 1:N
             %% fh2
             dfhs2 = cell(npipes,1); dfhr2 = cell(npipes,1);
             for k = 1:npipes
-                node2pipe = find(Ahs(:,k) == -1); % supply
-                pipe2node = find(Ahr(:,k) == 1); % return
-                dfhs2{k} = Pipe_Ts{k}(1,t+1) - Node_Ts{node2pipe}(t+1); % supply
-                dfhr2{k} = Pipe_Tr{k}(1,t+1) - Node_Tr{pipe2node}(t+1); % return
+                if k == npipes-1
+                    node2pipe = find(Ahs(:,k) == -1); % supply
+                    pipe2node = find(Ahr(:,k) == 1); % return
+                    dfhs2{k} = Pipe_Ts{k}(1,t+1) - Node_Ts{node2pipe}(t+1); % supply
+                    dfhr2{k} = Pipe_Tr{k}(1,t+1) - Pipe_Tr{npipes}(end,t+1); % return
+                else
+                    node2pipe = find(Ah(:,k) == -1); % supply
+                    pipe2node = find(Ah(:,k) == 1); % return
+                    dfhs2{k} = Pipe_Ts{k}(1,t+1) - Node_Ts{node2pipe}(t+1); % supply
+                    dfhr2{k} = Pipe_Tr{k}(1,t+1) - Node_Tr{pipe2node}(t+1); % return
+                end
             end
             fhs2 = vertcat(dfhs2{:}); fhr2 = vertcat(dfhr2{:});
             fh2 = [fhs2;fhr2];
@@ -206,12 +215,21 @@ for t = 1:N
             end
             
             for k = 1:npipes
-                node2pipe = find(Ahs(:,k) == -1); % supply
-                pipe2node = find(Ahr(:,k) == 1); % return
-                Pipe_Jfhs2Ts{k}(1) = 1;
-                Pipe_Jfhr2Tr{k}(1) = 1;
-                Pipe_Jfhs2Tns{k}(node2pipe) = -1;
-                Pipe_Jfhr2Tnr{k}(pipe2node) = -1;
+                if k == npipes-1
+                    node2pipe = find(Ahs(:,k) == -1); % supply
+                    pipe2node = find(Ahr(:,k) == 1); % return
+                    Pipe_Jfhs2Ts{k}(1) = 1;
+                    Pipe_Jfhr2Tr{k}(1) = 1;
+                    Pipe_Jfhs2Tns{k}(node2pipe) = -1;
+                    Pipe_Jfhr2Tr{npipes}(end) = -1;
+                else
+                    node2pipe = find(Ah(:,k) == -1); % supply
+                    pipe2node = find(Ah(:,k) == 1); % return
+                    Pipe_Jfhs2Ts{k}(1) = 1;
+                    Pipe_Jfhr2Tr{k}(1) = 1;
+                    Pipe_Jfhs2Tns{k}(node2pipe) = -1;
+                    Pipe_Jfhr2Tnr{k}(pipe2node) = -1;
+                end
             end 
 
             Jfhs2Tns = vertcat(Pipe_Jfhs2Tns{:}); Jfhr2Tns = vertcat(Pipe_Jfhr2Tns{:}); Jfh2Tns = [Jfhs2Tns;Jfhr2Tns];
@@ -591,8 +609,6 @@ for t = 1:N
                         end
                     case 3
                         % MOC
-                        MOC_beta1 = a./rho./g./s;
-                        MOC_beta2 = Kf.*h./(2*rho^2*g.*s.*s.*D);
                         for i = 1:M(k)
                             Pipe_Jfh51Ms{k}(i,i+1) = MOC_beta1(k);
                             Pipe_Jfh52Ms{k}(i,i) = MOC_beta1(k);
@@ -704,13 +720,25 @@ for t = 1:N
                 node2pipe = find(Ahr(k,:)==1);
                 % ------------------ take care ------------------- %
                 if node(k,3) == 2
-                    for i = 1:length(pipe2node)
-                        M_pipe2node = M_pipe2node + Pipe_Mr{pipe2node(i)}(end,t+1);
+                    % leak
+                    if k == nnodes
+                        for i = 1:length(pipe2node)
+                            M_pipe2node = M_pipe2node + Pipe_Mr{pipe2node(i)}(end,t+1);
+                        end
+                        for i = 1:length(node2pipe)
+                            M_node2pipe = M_node2pipe + Pipe_Mr{node2pipe(i)}(1,t+1);
+                        end
+                        dfh7r(k) = M_pipe2node - M_node2pipe;
+                    else
+                        for i = 1:length(pipe2node)
+                            M_pipe2node = M_pipe2node + Pipe_Mr{pipe2node(i)}(end,t+1);
+                        end
+                        for i = 1:length(node2pipe)
+                            M_node2pipe = M_node2pipe + Pipe_Mr{node2pipe(i)}(1,t+1);
+                        end
+                        dfh7r(k) = M_pipe2node - M_node2pipe + Node_M(k,t+1);
                     end
-                    for i = 1:length(node2pipe)
-                        M_node2pipe = M_node2pipe + Pipe_Mr{node2pipe(i)}(1,t+1);
-                    end
-                    dfh7r(k) = M_pipe2node - M_node2pipe + Node_M(k,t+1);
+                    % leak
                 else
                     for i = 1:length(pipe2node)
                         M_pipe2node = M_pipe2node + Pipe_Mr{pipe2node(i)}(end,t+1);
@@ -757,7 +785,13 @@ for t = 1:N
                     Pipe_Jfh7Mr{node2pipe(i)}(k,1) = -1;
                 end
                 if node(k,3) == 2
-                    Jfh7rMn(k,k) = 1;
+                    % leak
+                    if k == nnodes
+                        Jfh7rMn(k,k) = 0;
+                    else
+                        Jfh7rMn(k,k) = 1;
+                    end
+                    % leak
                 else
                     Jfh7rMn(k,k) = -1;
                 end
@@ -772,14 +806,20 @@ for t = 1:N
             
             
             %% fh8
-            dfhphin8 = Node_Phi(:,t+1) - Set_Phind(ceil((tau*t)/(6*60))+1,1:nnodes)';
-            % unbalance source 
-            % dfhphin8(36) =  Node_Phi(36,t+1) - Phi_EB;
-            % dfhphin8(66) =  Node_Phi(66,t+1) - Phi_CHP1_0;
+            % leak
+            dfhphin8 = zeros(nnodes-1,1);
+            dfhphin8(1:nnodes-1,1) = Node_Phi(1:nnodes-1,t+1) - Set_Phind(ceil((tau*t)/(6*60))+1,1:nnodes-1)';
             dfhphin8(37) =  Node_Phi(37,t+1) - Phi_EB;
             dfhphin8(67) =  Node_Phi(67,t+1) - Phi_CHP1_0;
-            % unbalance source 
-            dfhphin8([ids_balance_source;ids_connect]) = [];
+            dfhphin8([ids_balance_source; ids_connect]) = [];
+            if t < t_leak1
+                dfhMn8 = Node_M(nnodes,t+1) - 0;
+            elseif t >= t_leak1 && t < t_leak2
+                dfhMn8 = Node_M(nnodes,t+1) - rho*((t-t_leak1)/(t_leak2-t_leak1))*s_leak*sqrt(2*g*Node_Hs(nnodes,t+1));
+            elseif t >= t_leak2
+                dfhMn8 = Node_M(nnodes,t+1) - rho*s_leak*sqrt(2*g*Node_Hs(nnodes,t+1));
+            end
+            % leak
             dfhTns8 = zeros(length(ids_source),1);
             dfhTnr8 = zeros(length(ids_load),1);
             dfhHn8 = zeros(length(ids_balance_source),1);
@@ -788,17 +828,41 @@ for t = 1:N
                 dfhTns8(i) = Node_Ts{ids_source(i)}(t+1) - Set_Tsnd(ceil((tau*t)/(6*60))+1,i); 
             end
             for i = 1:length(ids_load)
-                dfhTnr8(i) = Node_Tr{ids_load(i)}(t+1) - Set_Trnd(ceil((tau*t)/(6*60))+1,i); 
+                if i < length(ids_load)
+                    dfhTnr8(i) = Node_Tr{ids_load(i)}(t+1) - Set_Trnd(ceil((tau*t)/(6*60))+1,i); 
+                elseif i == length(ids_load)
+                    if t < t_leak1
+                        dfhTnr8(i) = Node_Tr{ids_load(i)}(t+1) - 40;
+                    elseif t >= t_leak1
+                        dfhTnr8(i) = Node_Tr{ids_load(i)}(t+1) - 0;
+                    end
+                end
             end
             for i = 1:length(ids_balance_source)
-                dfhHn8(i) = Node_Hs(ids_balance_source(i),t+1) - (-1e-5*Pipe_Ms{1}(1,t+1)^2 - 3e-3*Pipe_Ms{1}(1,t+1) + 100); %(-1e-5*Pipe_Ms{1}(1,t+1)^2 - 3e-3*Pipe_Ms{1}(1,t+1) + 50)
+                dfhHn8(i) = Node_Hs(ids_balance_source(i),t+1) - (-1e-5*Pipe_Ms{1}(1,t+1)^2 - 3e-3*Pipe_Ms{1}(1,t+1) + 100);
             end
 
-            fh8 = [dfhphin8; dfhTns8; dfhTnr8; dfhHn8];
+            fh8 = [dfhphin8; dfhMn8; dfhTns8; dfhTnr8; dfhHn8];
 
             % Jfh8
             Jfhphin8_phin = eye(nnodes,nnodes);
-            Jfhphin8_phin([ids_balance_source;ids_connect],:) = []; Jfhphin8_phin(:,ids_connect) = [];
+            Jfhphin8_phin([ids_balance_source;ids_connect;nnodes],:) = []; Jfhphin8_phin(:,ids_connect) = [];
+            
+            JfhMn8_Mn = zeros(1,nnodes);
+            JfhMn8_Mn(1,nnodes) = 1; 
+            JfhMn8_Mn(:,ids_connect) = [];
+
+            JfhMn8_Hns = zeros(1,nnodes);
+            if t < t_leak1
+                JfhMn8_Hns(1,nnodes) = 0;
+            elseif t >= t_leak1 && t < t_leak2
+                JfhMn8_Hns(1,nnodes) = -0.5*rho*((t-t_leak1)/(t_leak2-t_leak1))*s_leak*sqrt(2*g)/sqrt(Node_Hs(nnodes,t+1));
+            elseif t >= t_leak2
+                JfhMn8_Hns(1,nnodes) = -0.5*rho*s_leak*sqrt(2*g)/sqrt(Node_Hs(nnodes,t+1));
+            end
+            % leak
+
+
             JfhTns8_Tns = eye(nnodes,nnodes);
             JfhTns8_Tns([ids_load;ids_connect],:) = []; 
             JfhTnr8_Tnr = eye(nnodes,nnodes);
@@ -806,10 +870,11 @@ for t = 1:N
             JfhHn8_Hns = eye(nnodes,nnodes);
             JfhHn8_Hns([ids_load;ids_connect;ids_unbalance_source],:) = [];
 
-            Jfh8_phin = [Jfhphin8_phin; zeros(nsources+nloads+1,nnodes-nconnects)];
-            Jfh8_Tns = [zeros(nloads+nsources-1,nnodes); JfhTns8_Tns; zeros(nloads+1,nnodes)];
-            Jfh8_Tnr = [zeros(nloads+2*nsources-1,nnodes); JfhTnr8_Tnr; zeros(1,nnodes)];
-            Jfh8_Hns = [zeros(2*nloads+2*nsources-1,nnodes); JfhHn8_Hns];
+            Jfh8_phin = [Jfhphin8_phin; zeros(nsources+nloads+2,nnodes-nconnects)];
+            Jfh8_Tns = [zeros(nloads-1+nsources-1+1,nnodes); JfhTns8_Tns; zeros(nloads+1,nnodes)];
+            Jfh8_Tnr = [zeros(nloads-1+2*nsources-1+1,nnodes); JfhTnr8_Tnr; zeros(1,nnodes)];
+            Jfh8_Hns = [zeros(nloads-1+nsources-1,nnodes); JfhMn8_Hns; zeros(nsources+nloads,nnodes); JfhHn8_Hns];
+            Jfh8_Mn = [zeros(nloads-1+nsources-1,nnodes-nconnects); JfhMn8_Mn; zeros(nsources+nloads+1,nnodes-nconnects)];
 
             %% X = -J\d
             d_thermal = [fh1;fh2;fh3;fh4;fh5;fh6;fh7;fh8];
@@ -820,7 +885,7 @@ for t = 1:N
                         zeros(4*N_piece,4*nnodes-2*nconnects+2*N_piece+2*npipes) Jfh5Ms Jfh5Mr zeros(4*N_piece,2*nnodes) Jfh5Hs Jfh5Hr;
                         zeros(4*npipes,4*nnodes-2*nconnects+4*N_piece+4*npipes) Jfh6Hns Jfh6Hnr Jfh6Hs Jfh6Hr;
                         zeros(2*nnodes,3*nnodes-nconnects+2*N_piece+2*npipes) Jfh7Mn Jfh7Ms Jfh7Mr zeros(2*nnodes,2*nnodes+2*N_piece+2*npipes);
-                        Jfh8_phin Jfh8_Tns Jfh8_Tnr zeros(2*nnodes-2*nconnects,nnodes-nconnects+4*N_piece+4*npipes) Jfh8_Hns zeros(2*nnodes-2*nconnects, 2*N_piece+2*npipes+nnodes)];
+                        Jfh8_phin Jfh8_Tns Jfh8_Tnr zeros(2*nnodes-2*nconnects,2*N_piece+2*npipes) Jfh8_Mn zeros(2*nnodes-2*nconnects,2*N_piece+2*npipes) Jfh8_Hns zeros(2*nnodes-2*nconnects, 2*N_piece+2*npipes+nnodes)];
             dX_thermal = -sparse(J_thermal)\d_thermal;
             thermal_err = max(abs(d_thermal));
             
