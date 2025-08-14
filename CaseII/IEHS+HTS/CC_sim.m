@@ -8,8 +8,8 @@
 %  */
 
 clear;clc;close all;
-global HS_contingency_list EPS_contingency_list P_EB P_CHP2 P_CP t_cc_contingency1 t_cc_contingency2; %#ok<GVMIS>
-HS_contingency_list = 0; EPS_contingency_list = 0; CC_contingency_list = 0; t_cc_contingency1 = 4201; t_cc_contingency2 = 5401;
+global HS_contingency_list EPS_contingency_list P_EB P_CHP2 P_CP t t_cc_contingency1 t_cc_contingency2 CC_contingency_list; %#ok<GVMIS>
+HS_contingency_list = 0; EPS_contingency_list = 0; CC_contingency_list = 0; t_cc_contingency1 = 802; t_cc_contingency2 = 2002;%4201 5401
 DHSdata;Init_data;
 fprintf(' ======================================== \n');
 fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n 4. First-order upwind scheme\n');
@@ -748,13 +748,14 @@ for t = 1:N
             % unbalance source 
             % dfhphin8(36) =  Node_Phi(36,t+1) - Phi_EB;
             % dfhphin8(66) =  Node_Phi(66,t+1) - Phi_CHP1_0;
-
-
-            
             dfhphin8(37) =  Node_Phi(37,t+1) - Phi_EB;
-
-
-
+            if CC_contingency_list==0 && t >= t_cc_contingency1
+                if t < t_cc_contingency2
+                    dfhphin8(37) =  Node_Phi(37,t+1) - (Phi_EB-Phi_EB*(t-t_cc_contingency1)/(t_cc_contingency2-t_cc_contingency1));
+                elseif t >= t_cc_contingency2
+                    dfhphin8(37) =  Node_Phi(37,t+1) - 0;
+                end
+            end
             dfhphin8(67) =  Node_Phi(67,t+1) - Phi_CHP1_0;
             % unbalance source 
             dfhphin8([ids_balance_source;ids_connect]) = [];
