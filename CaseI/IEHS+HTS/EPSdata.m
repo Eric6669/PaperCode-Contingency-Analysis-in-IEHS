@@ -7,8 +7,8 @@
 %  * @LastEditTime: 2024-10-11 15:30:48
 %  */
 function mpc = EPSdata
-% global EPS_contingency_list t tau t_eps_contingency P_chp0_hslack Set_Eload; %#ok<*GVMIS>
 global EPS_contingency_list t t_eps_contingency P_chp0_hslack; %#ok<*GVMIS>
+% global EPS_contingency_list t t_eps_contingency P_chp0_hslack; %#ok<*GVMIS>
 mpc.baseMVA = 100;
 %% bus data																		
 %	bus_i	type	Pd	Qd	Gs	Bs	area	Vm	Va	baseKV	zone	Vmax	Vmin			
@@ -35,7 +35,7 @@ mpc.branch = [
     4	5	0	0.0370000000000000	0	200	100	100	0	0	1	-360	360
     5	6	0	0.140000000000000	0	200	100	100	0	0	1	-360	360
 ];	
-
+mpc.branch(:,4) = mpc.branch(:,4)*5;
 %% generator data(here, status=1 means this gen is a CHP unit, status=2 means this gen is a thermal unit)																		
 %	bus	Pg	Qg	Qmax	Qmin	Vg	mBase	status	Pmax	Pmin	Pc1	Pc2	Qc1min	Qc1max	Qc2min	Qc2max	ramp_agc	ramp_10
 mpc.gen = [
