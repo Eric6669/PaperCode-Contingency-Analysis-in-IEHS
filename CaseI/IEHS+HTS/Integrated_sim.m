@@ -8,8 +8,8 @@
 %  */
 
 clear;clc;close all;
-global HS_contingency_list; %#ok<GVMIS>
-HS_contingency_list = 0;
+global HS_contingency_list EPS_contingency_list P_chp0_hslack; %#ok<GVMIS>
+HS_contingency_list = 0; EPS_contingency_list = 0;
 DHSdata;Init_data;
 fprintf(' ======================================== \n');
 fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n 4. First-order upwind scheme\n');
