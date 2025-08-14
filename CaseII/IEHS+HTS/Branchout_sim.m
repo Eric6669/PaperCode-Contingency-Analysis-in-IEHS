@@ -8,7 +8,7 @@
 %  */
 clear;clc;close all;
 global HS_contingency_list EPS_contingency_list P_EB P_CHP2 P_CP t t_eps_contingency; %#ok<GVMIS>
-HS_contingency_list = 0; EPS_contingency_list = 1; t_eps_contingency = 5101;
+HS_contingency_list = 0; EPS_contingency_list = 4; t_eps_contingency = 4201; % 4201
 DHSdata;Init_data;
 fprintf(' ======================================== \n');
 fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n 4. First-order upwind scheme\n');
@@ -23,11 +23,39 @@ Phi_CHP1_0 = 75.58; Cm1 = 1.3;
 P_EB = 83.74; Cm3 = 0.8;
 Phi_EB = P_EB*Cm3;
 
+%% reverse
+Flags_reverse = zeros(npipes,1);
+Flagr_reverse = zeros(npipes,1);
+Msfeedback = ones(npipes,1);
+Mrfeedback = ones(npipes,1);
+
+%% Calculation
 for t = 1:N
     disp(t);
     Phi_CHP1_err = 1;
     while Phi_CHP1_err > 1e-3
         %% HTS + DHS
+        for k = 1:npipes
+            if all(Pipe_Ms{k}(:, t) < 0) && all(Pipe_Ms{k}(:, t-1) < 0) && t > t_eps_contingency
+                Msfeedback(k,1) = sign(mean(Pipe_Ms{k}(:,t)));Mrfeedback(k,1) = Msfeedback(k,1);
+                Flags_reverse(k) = Flags_reverse(k) +1;
+            end
+            % if all(Pipe_Mr{k}(:, t) < 0) && all(Pipe_Mr{k}(:, t-1) < 0) && t > t_eps_contingency
+            %     Mrfeedback(k,1) = sign(mean(Pipe_Mr{k}(:,t)));Msfeedback(k,1) = Mrfeedback(k,1);
+            %     Flagr_reverse(k) = Flagr_reverse(k) +1;
+            % end
+
+            if Flags_reverse(k) == 2 || Flagr_reverse(k) == 2
+                Ahs = Ahs.*repmat(Msfeedback',nnodes,1);
+                Ahr = Ahr.*repmat(Mrfeedback',nnodes,1);
+                Pipe_Mr{k}(:,t) = abs(Pipe_Mr{k}(:,t));
+                Pipe_Ms{k}(:,t) = abs(Pipe_Ms{k}(:,t));
+                Flags_reverse(k) = 0;Flagr_reverse(k) = 0;
+            end
+
+        end
+    
+
         thermal_err = 1;
         while thermal_err > 1e-3
             %% Numerical methods parameters
@@ -745,8 +773,10 @@ for t = 1:N
             %% fh8
             dfhphin8 = Node_Phi(:,t+1) - Set_Phind(ceil((tau*t)/(6*60))+1,1:nnodes)';
             % unbalance source 
-            dfhphin8(36) =  Node_Phi(36,t+1) - Phi_EB;
-            dfhphin8(66) =  Node_Phi(66,t+1) - Phi_CHP1_0;
+            % dfhphin8(36) =  Node_Phi(36,t+1) - Phi_EB;
+            % dfhphin8(66) =  Node_Phi(66,t+1) - Phi_CHP1_0;
+            dfhphin8(37) =  Node_Phi(37,t+1) - Phi_EB;
+            dfhphin8(67) =  Node_Phi(67,t+1) - Phi_CHP1_0;
             % unbalance source 
             dfhphin8([ids_balance_source;ids_connect]) = [];
             dfhTns8 = zeros(length(ids_source),1);
@@ -807,15 +837,25 @@ for t = 1:N
             delta_Pipe_Hr = dX_thermal(5*nnodes+nsources+nloads+5*N_piece+5*npipes-nconnects+1:5*nnodes+nsources+nloads+6*N_piece+6*npipes-nconnects);
 
             % ids_source differ in cases
+            % Node_Phi(1,t+1) = Node_Phi(1,t+1) + delta_Node_Phi(1);
+            % Node_Phi(36,t+1) = Node_Phi(36,t+1) + delta_Node_Phi(10);
+            % Node_Phi(66,t+1) = Node_Phi(66,t+1) + delta_Node_Phi(20);
+            % Node_Phi(ids_load,t+1) = Node_Phi(ids_load,t+1) + delta_Node_Phi(setdiff(1:length(delta_Node_Phi),[1,10,20]));
+
+            % Node_M(1,t+1) = Node_M(1,t+1) + delta_Node_M(1);
+            % Node_M(36,t+1) = Node_M(36,t+1) + delta_Node_M(10);
+            % Node_M(66,t+1) = Node_M(66,t+1) + delta_Node_M(20);
+            % Node_M(ids_load,t+1) = Node_M(ids_load,t+1) + delta_Node_M(setdiff(1:length(delta_Node_M),[1,10,20]));
+
             Node_Phi(1,t+1) = Node_Phi(1,t+1) + delta_Node_Phi(1);
-            Node_Phi(36,t+1) = Node_Phi(36,t+1) + delta_Node_Phi(10);
-            Node_Phi(66,t+1) = Node_Phi(66,t+1) + delta_Node_Phi(20);
-            Node_Phi(ids_load,t+1) = Node_Phi(ids_load,t+1) + delta_Node_Phi(setdiff(1:length(delta_Node_Phi),[1,10,20]));
+            Node_Phi(37,t+1) = Node_Phi(37,t+1) + delta_Node_Phi(11);
+            Node_Phi(67,t+1) = Node_Phi(67,t+1) + delta_Node_Phi(21);
+            Node_Phi(ids_load,t+1) = Node_Phi(ids_load,t+1) + delta_Node_Phi(setdiff(1:length(delta_Node_Phi),[1,11,21]));
 
             Node_M(1,t+1) = Node_M(1,t+1) + delta_Node_M(1);
-            Node_M(36,t+1) = Node_M(36,t+1) + delta_Node_M(10);
-            Node_M(66,t+1) = Node_M(66,t+1) + delta_Node_M(20);
-            Node_M(ids_load,t+1) = Node_M(ids_load,t+1) + delta_Node_M(setdiff(1:length(delta_Node_M),[1,10,20]));
+            Node_M(37,t+1) = Node_M(37,t+1) + delta_Node_M(11);
+            Node_M(67,t+1) = Node_M(67,t+1) + delta_Node_M(21);
+            Node_M(ids_load,t+1) = Node_M(ids_load,t+1) + delta_Node_M(setdiff(1:length(delta_Node_M),[1,11,21]));
 
 
             for k = 1:nnodes
@@ -847,21 +887,98 @@ for t = 1:N
         
         %% CHP2 
         Phi_CHP2 = Node_Phi(1,t+1);
-        z2 = 8.1; Pcon2 = 200;
-        P_CHP2 = Pcon2 - Phi_CHP2/z2;
 
-        %% EPS
-        [baseMVA,bus,gen,branch,success,et] = runpf(EPSdata);
-        U = bus(:,8); cita = bus(:,9); S = zeros(length(branch(:,1)));
-        for k = 1:length(branch(:,1))
-            S(branch(k,1),branch(k,2)) = abs(branch(k,14)+1i*branch(k,15));
-            S(branch(k,2),branch(k,1)) = abs(branch(k,16)+1i*branch(k,17));
+        %% branch out
+        if t<t_eps_contingency
+            z2 = 8.1; Pcon2 = 200;
+            P_CHP2 = Pcon2 - Phi_CHP2/z2;
+
+            [baseMVA,bus,gen,branch,success,et] = runpf(EPSdata);
+            U = bus(:,8); cita = bus(:,9); S = zeros(length(branch(:,1)));
+            for k = 1:length(branch(:,1))
+                S(branch(k,1),branch(k,2)) = abs(branch(k,14)+1i*branch(k,15));
+                S(branch(k,2),branch(k,1)) = abs(branch(k,16)+1i*branch(k,17));
+            end
+            nbus = length(bus(:,1));
+
+            P_G = gen(3,2);
+            P_CHP1 = gen(2,2);
+
+        elseif t>=t_eps_contingency && EPS_contingency_list==1
+            groups = find_islands(EPSdata);
+            mpc_1 = extract_islands(EPSdata,groups,1);
+            mpc_2 = extract_islands(EPSdata,groups,2);
+            [baseMVA1,bus1,gen1,branch1,success1,et1] = runpf(mpc_1);
+            [baseMVA2,bus2,gen2,branch2,success2,et2] = runpf(mpc_2);
+            for k = 1:length(bus1(:,1))
+                U(bus1(k,1)) =  bus1(k,8);
+                cita(bus1(k,1)) = bus1(k,9);
+            end
+            for k = 1:length(bus2(:,1))
+                U(bus2(k,1)) =  bus2(k,8);
+                cita(bus2(k,1)) = bus2(k,9);
+            end
+            nbus = length(bus1(:,1)) + length(bus2(:,1));
+
+            for k = 1:length(branch1(:,1))
+                S(branch1(k,1),branch1(k,2)) = abs(branch1(k,14)+1i*branch1(k,15));
+                S(branch1(k,2),branch1(k,1)) = abs(branch1(k,16)+1i*branch1(k,17));
+            end
+            for k = 1:length(branch2(:,1))
+                S(branch2(k,1),branch2(k,2)) = abs(branch2(k,14)+1i*branch2(k,15));
+                S(branch2(k,2),branch2(k,1)) = abs(branch2(k,16)+1i*branch2(k,17));
+            end
+            
+            P_CHP1 = gen1(1,2);
+            P_G = gen1(2,2);
+            P_CHP2 = gen2(1,2);
+
+
+        elseif t>=t_eps_contingency && EPS_contingency_list==4
+            groups = find_islands(EPSdata);
+            mpc_1 = extract_islands(EPSdata,groups,1);
+            mpc_2 = extract_islands(EPSdata,groups,2);
+            [baseMVA1,bus1,gen1,branch1,success1,et1] = runpf(mpc_1);
+            [baseMVA2,bus2,gen2,branch2,success2,et2] = runpf(mpc_2);
+            for k = 1:length(bus1(:,1))
+                U(bus1(k,1)) =  bus1(k,8);
+                cita(bus1(k,1)) = bus1(k,9);
+            end
+            for k = 1:length(bus2(:,1))
+                U(bus2(k,1)) =  bus2(k,8);
+                cita(bus2(k,1)) = bus2(k,9);
+            end
+            nbus = length(bus1(:,1)) + length(bus2(:,1));
+
+            for k = 1:length(branch1(:,1))
+                S(branch1(k,1),branch1(k,2)) = abs(branch1(k,14)+1i*branch1(k,15));
+                S(branch1(k,2),branch1(k,1)) = abs(branch1(k,16)+1i*branch1(k,17));
+            end
+            for k = 1:length(branch2(:,1))
+                S(branch2(k,1),branch2(k,2)) = abs(branch2(k,14)+1i*branch2(k,15));
+                S(branch2(k,2),branch2(k,1)) = abs(branch2(k,16)+1i*branch2(k,17));
+            end
+
+            P_CHP2 = gen1(1,2);
+            P_G = gen1(2,2);
+            P_CHP1 = gen2(1,2);
+
+        elseif t>=t_eps_contingency && EPS_contingency_list==24
+            z2 = 8.1; Pcon2 = 200;
+            P_CHP2 = Pcon2 - Phi_CHP2/z2;
+
+            [baseMVA,bus,gen,branch,success,et] = runpf(EPSdata);
+            U = bus(:,8); cita = bus(:,9); S = zeros(length(branch(:,1)));
+            for k = 1:length(branch(:,1))
+                S(branch(k,1),branch(k,2)) = abs(branch(k,14)+1i*branch(k,15));
+                S(branch(k,2),branch(k,1)) = abs(branch(k,16)+1i*branch(k,17));
+            end
+            nbus = length(bus(:,1));
+
+            P_G = gen(3,2);
+            P_CHP1 = gen(2,2);
+
         end
-        nbus = length(bus(:,1));
-        P_G = gen(3,2);
-
-        %% CHP1
-        P_CHP1 = gen(2,2);
         Phi_CHP1 = P_CHP1*Cm1;
         Phi_CHP1_err = abs(Phi_CHP1_0 - Phi_CHP1);
         Phi_CHP1_0 = Phi_CHP1;
@@ -886,7 +1003,6 @@ for i = 1:nnodes
     plot(t,Node_M(i,t));hold on;
 end
 title('NodeM-t'); xlabel('t'); ylabel('M(kg/s)');
-
 subplot(2,1,2);
 for i = 1:nnodes
     plot(t,Node_Phi(i,t));hold on;
@@ -924,13 +1040,14 @@ subplot(2,1,1);
 for i = 1:4
     plot(t,Pt(t,i));hold on;
 end
-title('CHP P-t'); xlabel('t'); ylabel('P(MW)');
+title('CHP P-t'); xlabel('t'); ylabel('P(MW)');legend('P_CHP1', 'P_CHP2', 'P_G', 'P_EB');
+
 
 subplot(2,1,2);
 for i = 1:3
     plot(t,Phit(t,i));hold on;
 end
-title('CHP Phi-t'); xlabel('t'); ylabel('Phi(MW)');
+title('CHP Phi-t'); xlabel('t'); ylabel('Phi(MW)');legend('Phi_CHP1', 'Phi_CHP2', 'Phi_EB');
 
 figure(5);
 subplot(2,1,1);
@@ -944,3 +1061,21 @@ for i = 1:nbus
     plot(t,citat{i}(t));hold on;
 end
 title('cita-t'); xlabel('t'); ylabel('cita(degree)');
+
+save('CaseII\IEHS+HTS\Mn.mat', 'Node_M');
+save('CaseII\IEHS+HTS\Phin.mat', 'Node_Phi');
+
+save('CaseII\IEHS+HTS\Hns.mat', 'Node_Hs');
+save('CaseII\IEHS+HTS\Hnr.mat', 'Node_Hr');
+
+save('CaseII\IEHS+HTS\Tsn.mat', 'Node_Ts');
+save('CaseII\IEHS+HTS\Trn.mat', 'Node_Tr');
+
+save('CaseII\IEHS+HTS\Pt.mat', 'Pt');
+save('CaseII\IEHS+HTS\Phit.mat', 'Phit');
+
+save('CaseII\IEHS+HTS\Ut.mat', 'Ut');
+save('CaseII\IEHS+HTS\citat.mat', 'citat');
+
+save('CaseII\IEHS+HTS\Msp.mat', 'Pipe_Ms');
+save('CaseII\IEHS+HTS\Mrp.mat', 'Pipe_Mr');
