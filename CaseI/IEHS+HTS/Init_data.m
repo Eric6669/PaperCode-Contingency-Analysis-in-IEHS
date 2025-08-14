@@ -2,13 +2,13 @@
 %  * @Descripttion: 
 %  * @version: 
 %  * @Author: Ke Wang
-%  * @Date: 2024-10-19 13:31:22
+%  * @Date: 2024-10S-19 13:31:22
 %  * @LastEditors: Ke Wang
 %  * @LastEditTime: 2024-10-19 13:31:29
 %  */
 a = 1000;
-tau = 0.5;
-tsim = 3600*3; % total simulation time 6h
+tau = 50;
+tsim = 3600*3; % total simulation time 3h
 N = tsim/tau; % 1<=t<=N  N=120
 h = 500; % dx = 250m
 M = round(len./h); % 1<=x<=M
@@ -16,7 +16,7 @@ N_piece = 0;
 for k =1:npipes
     N_piece = N_piece + M(k);
 end
-% filepath = 'Exp6\HSS+DHS';
+% filepath = 'CaseI\IEHS+HSS';
 % InitHn = load(fullfile(filepath, 'Hn.mat'));
 % InitMn = load(fullfile(filepath, 'Mn.mat'));
 % InitPhin = load(fullfile(filepath, 'Phin.mat'));
@@ -49,7 +49,8 @@ end
 Node_Ta = 0;
 
 % Node_M = InitMn.Node_M;
-% Node_H = InitHn.Node_H;
+% Node_Hs = InitHn.Node_H;
+% Node_Hr = InitHn.Node_H;
 % Node_Phi = InitPhin.Node_Phi;
 
 Node_M = 100*ones(nnodes,N+1);
