@@ -33,17 +33,6 @@ for i = 1:nnodes
     end
 end
 
-
-% %% HS contingency
-% if HS_contingency_list ~= 0
-%     virtual_node = [226 1 2];
-%     node = vertcat(node, virtual_node);
-%     virtual_pipe1 = [pipe(HS_contingency_list,1) 226 x_leak pipe(HS_contingency_list,4:6)];
-%     virtual_pipe2 = [226 pipe(HS_contingency_list,2) pipe(HS_contingency_list,3)-x_leak pipe(HS_contingency_list,4:6)];
-%     pipe(HS_contingency_list,:) = [];
-%     pipe = [pipe; virtual_pipe1; virtual_pipe2];
-% end
-% 
 nnodes = length(node(:,1));
 npipes = length(pipe(:,1));
 nsources = 0; nloads = 0; nconnects = 0;
