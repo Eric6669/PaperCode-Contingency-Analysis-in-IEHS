@@ -628,10 +628,10 @@ for t = 1:N
     P_eslack(t+1) = gen(30,2);
 
 end
+toc
 
-t = 2:N+1;
 %% Fig
-
+t = 2:N+1;
 figure(1);
 subplot(2,1,1);
 for i = 1:nnodes
