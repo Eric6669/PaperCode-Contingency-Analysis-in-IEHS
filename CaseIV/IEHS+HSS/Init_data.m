@@ -1,3 +1,11 @@
+% /*
+%  * @Descripttion: 
+%  * @version: 
+%  * @Author: Ke Wang
+%  * @Date: 2025-08-22
+%  * @LastEditors: Ke Wang
+%  * @LastEditTime: 2025-08-22
+%  */
 global tau; %#ok<GVMIS>
 tau = 60;
 tsim = 3600*4; % total simulation time 24h
