@@ -9,7 +9,7 @@
 global tau; %#ok<GVMIS>
 a = 1000;
 tau = 60;
-tsim = 3600*4; % total simulation time 24h
+tsim = 3600*4; % total simulation time 4h
 N = tsim/tau; % 1<=t<=N
 h = 200; % dx = 200m
 M = round(len./h); % 1<=x<=M
