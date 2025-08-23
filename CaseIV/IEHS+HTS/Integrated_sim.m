@@ -22,7 +22,7 @@ for t = 1:N
     thermal_err = 1;
     while thermal_err > 1e-3
         %% Numerical methods parameters
-        Kf = 0.0002*ones(npipes,1);
+        Kf = 0.0005*ones(npipes,1);
         CIS_miu1 = 2*C.*rho.*s.*h.*lamda;
         CIS_miu2 = 2*C.*tau.*lamda;
         CIS_miu3 = tau*h;
@@ -744,7 +744,7 @@ for t = 1:N
             dfhTnr8(i) = Node_Tr{ids_load(i)}(t+1) - Set_Trnd(ceil((tau*t)/3600)+1,i); 
         end
         for i = 1:length(ids_balance_source)
-            dfhHn8(i) = Node_Hs(ids_balance_source(i),t+1) - (-1e-5*Pipe_Ms{1}(1,t+1)^2 - 3e-3*Pipe_Ms{1}(1,t+1) + 600);
+            dfhHn8(i) = Node_Hs(ids_balance_source(i),t+1) - (-1e-5*Pipe_Ms{1}(1,t+1)^2 - 3e-3*Pipe_Ms{1}(1,t+1) + 300);
         end
 
         fh8 = [dfhphin8; dfhTns8; dfhTnr8; dfhHn8];
@@ -892,14 +892,12 @@ subplot(2,1,1);
 for i = 1:2
     plot(t,Pt(t,i));hold on;
 end
-title('CHP P-t'); xlabel('t'); ylabel('P(MW)');legend('P_CHP1', 'P_CHP2');
+title('CHP P-t'); xlabel('t'); ylabel('P(MW)');legend('P_CHP', 'P_balance');
 
 
 subplot(2,1,2);
-for i = 1:2
-    plot(t,Phit(t,i));hold on;
-end
-title('CHP Phi-t'); xlabel('t'); ylabel('Phi(MW)');legend('Phi_CHP1');
+plot(t,Phit(t,1));hold on;
+title('CHP Phi-t'); xlabel('t'); ylabel('Phi(MW)');legend('Phi_CHP');
 
 figure(5);
 subplot(2,1,1);
@@ -913,3 +911,56 @@ for i = 1:nbus
     plot(t,citat{i}(t));hold on;
 end
 title('cita-t'); xlabel('t'); ylabel('cita(degree)');
+
+%% Save
+for k = 1:nnodes 
+    Node_Ts{k} = Node_Ts{k}(end,:);
+end
+save('Node_Ts.mat','Node_Ts');
+
+for k = 1:nnodes 
+    Node_Tr{k} = Node_Tr{k}(end,:);
+end
+save('Node_Tr.mat','Node_Tr');
+
+Node_M = Node_M(:,end);
+save('Node_M.mat','Node_M');
+
+Node_Hs = Node_Hs(:,end);
+save('Node_Hs.mat','Node_Hs');
+
+Node_Hr = Node_Hr(:,end);
+save('Node_Hr.mat','Node_Hr');
+
+Node_Phi = Node_Phi(:,end);
+save('Node_Phi.mat','Node_Phi');
+
+for k = 1:npipes 
+    Pipe_Ts{k} = Pipe_Ts{k}(:,end); 
+end
+save('Pipe_Ts.mat','Pipe_Ts');
+
+for k = 1:npipes
+    Pipe_Tr{k} = Pipe_Tr{k}(:,end);
+end
+save('Pipe_Tr.mat','Pipe_Tr');
+
+for k = 1:npipes
+    Pipe_Ms{k} = Pipe_Ms{k}(:,end);
+end
+save('Pipe_Ms.mat','Pipe_Ms');
+
+for k = 1:npipes
+    Pipe_Mr{k} = Pipe_Mr{k}(:,end);
+end
+save('Pipe_Mr.mat','Pipe_Mr');
+
+for k = 1:npipes
+    Pipe_Hs{k} = Pipe_Hs{k}(:,end);
+end
+save('Pipe_Hs.mat','Pipe_Hs');
+
+for k = 1:npipes
+    Pipe_Hr{k} = Pipe_Hr{k}(:,end);
+end
+save('Pipe_Hr.mat','Pipe_Hr');
