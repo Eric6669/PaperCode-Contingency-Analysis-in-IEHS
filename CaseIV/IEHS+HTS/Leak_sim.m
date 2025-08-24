@@ -9,7 +9,8 @@
 clear;clc;close all;
 global HS_contingency_list EPS_contingency_list P_CHP x_leak t tau; %#ok<GVMIS>
 EPS_contingency_list = 0; 
-HS_contingency_list = 2; t_leak1 = 154; t_leak2 = 156; x_leak = 500; d_leak = 0.05; s_leak = pi*d_leak*d_leak/4;
+% HS_contingency_list = 2; t_leak1 = 154; t_leak2 = 156; x_leak = 500; d_leak = 0.05; s_leak = pi*d_leak*d_leak/4;
+HS_contingency_list = 2; t_leak1 = 239; t_leak2 = 241; x_leak = 1000; d_leak = 0.08; s_leak = pi*d_leak*d_leak/4;
 DHSdata;Init_leak;
 fprintf(' ======================================== \n');
 fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n 4. First-order upwind scheme\n');
@@ -913,7 +914,7 @@ end
 toc
 
 %% Fig
-t = 2:N+1;
+t = 181:N+1;
 figure(1);
 subplot(2,1,1);
 for i = 1:nnodes
@@ -957,11 +958,11 @@ subplot(2,1,1);
 for i = 1:2
     plot(t,Pt(t,i));hold on;
 end
-title('CHP P-t'); xlabel('t'); ylabel('P(MW)');legend('P_CHP', 'P_balance');
+title('CHP P-t'); xlabel('t'); ylabel('P(MW)');legend('P-CHP', 'P-balance');
 
 subplot(2,1,2);
 plot(t,Phit(t,1));hold on;
-title('CHP Phi-t'); xlabel('t'); ylabel('Phi(MW)');legend('Phi_CHP');
+title('CHP Phi-t'); xlabel('t'); ylabel('Phi(MW)');legend('Phi-CHP');
 
 figure(5);
 subplot(2,1,1);
