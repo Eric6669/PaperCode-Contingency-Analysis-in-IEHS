@@ -10,7 +10,7 @@ clear;clc;close all;
 global HS_contingency_list EPS_contingency_list P_CHP x_leak t tau; %#ok<GVMIS>
 EPS_contingency_list = 0; 
 % HS_contingency_list = 2; t_leak1 = 154; t_leak2 = 156; x_leak = 500; d_leak = 0.05; s_leak = pi*d_leak*d_leak/4;
-HS_contingency_list = 2; t_leak1 = 239; t_leak2 = 241; x_leak = 1000; d_leak = 0.08; s_leak = pi*d_leak*d_leak/4;
+HS_contingency_list = 105; t_leak1 = 239; t_leak2 = 241; x_leak = 200; d_leak = 0.08; s_leak = pi*d_leak*d_leak/4;
 DHSdata;Init_leak;
 fprintf(' ======================================== \n');
 fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n 4. First-order upwind scheme\n');
@@ -23,7 +23,7 @@ for t = 1:N
     thermal_err = 1;
     while thermal_err > 1e-3
         %% Numerical methods parameters
-        Kf = 0.0005*ones(npipes,1);
+        Kf = 0.005*ones(npipes,1);
         CIS_miu1 = 2*C.*rho.*s.*h.*lamda;
         CIS_miu2 = 2*C.*tau.*lamda;
         CIS_miu3 = tau*h;
@@ -976,3 +976,51 @@ for i = 1:nbus
     plot(t,citat{i}(t));hold on;
 end
 title('cita-t'); xlabel('t'); ylabel('cita(degree)');
+
+%% PI
+% PIv
+PIv = 0; Ubaset = 1.03; dU = 0.05;
+for t = 181:N+1
+    for i = 1:nbus
+        PIv = PIv + ((Ut{i}(t)-Ubaset)/dU)^2;
+    end
+end
+
+% PIs
+PIs = 0; Smax = 500;
+for t = 181:N+1
+    for i = 1:nbus
+        for j = 1:nbus
+            PIs = PIs +(St{t}(i,j)/Smax)^2;
+        end
+    end
+end
+
+% PIm
+PIms = 0; PImr = 0; Mmax = 2000;
+for t = 181:N+1
+    for i = 1:npipes
+        for j = 2:M(i)+1
+            PIms = PIms +(Pipe_Ms{i}(j,t)/Mmax)^2;
+            PImr = PImr +(Pipe_Mr{i}(j,t)/Mmax)^2;
+        end
+    end
+end
+
+% PIt
+PIts =0; PItr = 0; Tsbase= 100; Trbase=60; dT = 1;
+for t = 181:N+1
+    for i = 1:nnodes
+        PIts = PIts + ((Node_Ts{i}(t)-Tsbase)/dT)^2;
+        PItr = PItr + ((Node_Tr{i}(t)-Trbase)/dT)^2;
+    end
+end
+
+% PIh
+PIh = 0; dH = 5; Hbase = 300;
+for t = 181:N+1
+    for i =1:nnodes
+        PIh = PIh + ((Node_Hs(i,t)-Hbase)/dH)^2;
+    end
+end
+ 
