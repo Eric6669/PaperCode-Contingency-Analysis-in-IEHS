@@ -10,8 +10,8 @@
 clear;clc;close all;
 global HS_contingency_list EPS_contingency_list P_EB P_CHP2 P_CP x_leak t; %#ok<GVMIS>
 EPS_contingency_list = 0; 
-% HS_contingency_list = 3; t_leak1 = 4201; t_leak2 = 4221; x_leak = 1000; d_leak = 0.066; s_leak = pi*d_leak*d_leak/4;
-HS_contingency_list = 56; t_leak1 = 602; t_leak2 = 622; x_leak = 200; d_leak = 0.08; s_leak = pi*d_leak*d_leak/4;
+HS_contingency_list = 1; t_leak1 = 770; t_leak2 = 790; x_leak = 100; d_leak = 0.07; s_leak = pi*d_leak*d_leak/4;
+% HS_contingency_list = 56; t_leak1 = 770; t_leak2 = 790; x_leak = 100; d_leak = 0.06; s_leak = pi*d_leak*d_leak/4;
 DHSdata;Init_data;
 fprintf(' ======================================== \n');
 fprintf(' 1. Euler Implicit scheme\n 2. Central Implicit scheme\n 3. Method of characteristics scheme\n 4. First-order upwind scheme\n');
