@@ -7,7 +7,7 @@
 %  * @LastEditTime: 2024-10-21 13:36:59
 %  */
 clear;clc;close all;
-global HS_contingency_list EPS_contingency_list P_EB P_CHP2 P_CP t t_eps_contingency; %#ok<GVMIS>
+global HS_contingency_list EPS_contingency_list P_EB P_CHP2 P_CP t  ; %#ok<GVMIS>
 HS_contingency_list = 0; EPS_contingency_list = 4; t_eps_contingency = 4201; % 4201
 DHSdata;Init_data;
 fprintf(' ======================================== \n');
