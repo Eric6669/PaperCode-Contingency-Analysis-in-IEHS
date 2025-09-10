@@ -160,10 +160,10 @@ if EPS_contingency_list~=0 && t >= t_eps_contingency
 	end
 end
 
-if (CC_contingency_list==0) && (t >= t_cc_contingency1)
-	if t < t_cc_contingency2
-		mpc.bus(10,3) = P_EB - P_EB*(t-t_cc_contingency1)/(t_cc_contingency2-t_cc_contingency1);
-	elseif t >= t_cc_contingency2
-		mpc.bus(10,3) = 0;
-	end
-end
+% if (CC_contingency_list==0) && (t >= t_cc_contingency1)
+% 	if t < t_cc_contingency2
+% 		mpc.bus(10,3) = P_EB - P_EB*(t-t_cc_contingency1)/(t_cc_contingency2-t_cc_contingency1);
+% 	elseif t >= t_cc_contingency2
+% 		mpc.bus(10,3) = 0;
+% 	end
+% end
