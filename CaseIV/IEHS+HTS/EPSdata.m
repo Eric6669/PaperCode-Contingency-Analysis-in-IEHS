@@ -26,23 +26,12 @@ mpc.gen(27,2) = abs(P_CHP);
 
 
 if (EPS_contingency_list~=0) && (t>=t_eps_contingency)
-    switch EPS_contingency_list
-        case 0
-            % none
-        case 1
-            mpc.branch(1,:) = [];
-        case 2
-            mpc.branch(2,:) = [];
-        case 3
-            mpc.branch(3,:) = [];
-        case 4
-            mpc.branch(4,:) = [];
-        case 5
-            mpc.branch(5,:) = [];
-        case 6
-            mpc.branch(6,:) = [];
-        otherwise
-            error('Invalid EPS_contingency_list')
+    if EPS_contingency_list == 7
+        mpc.branch([7,9],:) = [];
+        mpc.bus([9,10],:) = [];
+        mpc.gen(5,:) = [];
+    else
+        mpc.branch(EPS_contingency_list,:) = [];
     end
 end
 
