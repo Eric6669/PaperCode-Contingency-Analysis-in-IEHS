@@ -16,7 +16,7 @@ for t = 1:N
         %% Numerical methods parameters
         v = Pipe_M(:,t+1)./s./rho;
         r = C*Pipe_M(:,t+1).*lamda;
-        Kf = 0.0002*ones(npipes,1);
+        Kf = 0.0005*ones(npipes,1);
 
         switch scheme 
             case 1
