@@ -7,7 +7,7 @@
 %  * @LastEditTime: 2024-10-19 13:31:29
 %  */
 a = 1000;
-tau = 0.5;
+tau = 5;
 tsim = 300+3600*2; % total simulation time 6h
 N = tsim/tau; % 1<=t<=N  N=120
 h = 500; % dx = 250m
