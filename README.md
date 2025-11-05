@@ -30,7 +30,7 @@ The topologies of IEHS in Case I-II are shown in Fig.1 and Fig.2. <br>
 The DHS of Case III is shown in Fig.3. <br>
 The detailed information can be found in [Hydraulic-Transients-and-Thermal-Dynamics-Embedded-Contingency-Analysis-of-IEHS](https://github.com/Eric6669/Hydraulic-Transients-and-Thermal-Dynamics-Embedded-Contingency-Analysis-of-IEHS)
 
-* 1. Case I
+* Case I
 
 <div align="center">
     <img src="Case_Fig/CaseI.png" alt="Case I" width="350" height="250">
@@ -38,7 +38,7 @@ The detailed information can be found in [Hydraulic-Transients-and-Thermal-Dynam
     <em>Fig 1. 6-nodes DHS & 6-buses EPS</em>
 </div>
 
-* 2. Case II
+* Case II
 
 <div align="center">
     <img src="Case_Fig/CaseII.png" alt="Case II" width="500" height="300">
@@ -46,12 +46,12 @@ The detailed information can be found in [Hydraulic-Transients-and-Thermal-Dynam
     <em>Fig 2. 69-nodes DHS & 19-buses EPS</em>
 </div>
 
-* 3. Case III
+* Case III
 
 <div align="center">
     <img src="Case_Fig/CaseIII.png" alt="Case II" width="500" height="700">
     <br>
-    <em>Fig 3. 228-nodes DHS & 118-buses EPS</em>
+    <em>Fig 3. 225-nodes DHS & 118-buses EPS (IEEE Case 118)</em>
 </div>
 
 ## Architecture
@@ -77,12 +77,9 @@ Code
 │   ├── HSS
 │   ├── IEHS+HSS                  
 │   └── IEHS+HTS            
-├── Case III 
-│   ├── HSS
-│   ├── IEHS+HSS                  
-│   └── IEHS+HTS  
-├── are.m
-└── minmax_normalize.m
+└── Case III 
+    ├── HSS
+    ├── IEHS+HSS                  
+    └── IEHS+HTS  
 ```
-
 Loading...
