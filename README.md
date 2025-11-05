@@ -74,11 +74,10 @@ Code
 │   ├── HTS                  
 │   └── IEHS+HTS
 ├── Case III 
-│   ├── HSS
+│   ├── DHS+HSS
 │   ├── IEHS+HSS                  
 │   └── IEHS+HTS            
-└── Case III 
-    ├── HSS
+└── Case IV 
     ├── IEHS+HSS                  
     └── IEHS+HTS  
 ```
